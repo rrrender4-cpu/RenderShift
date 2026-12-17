@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142544">
+<title>RenderShift</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--navy:#142544;--blue:#2463eb;--bg:#f3f6fb;--ink:#182235;--muted:#68758a;--line:#e3e9f2;--green:#13845b;--red:#c03945}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+header{background:linear-gradient(135deg,#142544,#234b83);color:white;padding:22px max(18px,calc((100% - 1050px)/2)) 26px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:14px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:21px}
+h1{font-size:23px;margin:0}header p{margin:3px 0 0;color:#d7e4fa;font-size:13px}
+main{max-width:1050px;margin:18px auto;padding:0 14px 36px}.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:14px}
+.tab{border:1px solid var(--line);background:white;border-radius:12px;padding:10px 14px;white-space:nowrap;color:var(--ink);font-weight:650;cursor:pointer}
+.tab.active{background:var(--navy);color:white;border-color:var(--navy)}
+.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:white;border:1px solid var(--line);border-radius:17px;padding:16px;box-shadow:0 3px 14px #18223508}
+.card h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}.big{font-size:28px;font-weight:800;letter-spacing:-.5px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button,.btn{border:0;border-radius:11px;background:var(--blue);color:white;padding:11px 15px;font-weight:700;cursor:pointer}
+button.secondary{background:#edf2fa;color:var(--navy)}button.danger{background:#fff0f1;color:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
+input,select{width:100%;border:1px solid #d8e0ec;border-radius:10px;padding:11px;background:white;color:var(--ink);font:inherit}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{padding:14px;border-radius:14px;background:#f6f8fc}.stat strong{display:block;font-size:20px;margin-top:5px}
+.pill{display:inline-block;border-radius:999px;background:#eaf1ff;color:#2454b2;padding:5px 9px;font-size:12px;font-weight:700}
+.success{color:var(--green)}.dangerText{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:700}
+.tablewrap{overflow:auto}.empty{text-align:center;color:var(--muted);padding:22px}
+.notice{background:#fff8e8;border:1px solid #f2dfb5;color:#72551c;padding:12px;border-radius:12px;font-size:13px;line-height:1.7}
+.switchline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.switchline input{width:20px;height:20px}
+input[type='date'],input[type='time'],#dailyWage{direction:ltr;text-align:left;font-variant-numeric:lining-nums;}
+.big,td,strong,.stat{font-variant-numeric:lining-nums;}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.row{grid-template-columns:1fr}.big{font-size:24px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">RS</div><div><h1>RenderShift</h1><p>Smart Scheduling &amp; Payroll</p></div></div></header>
+<main>
+<div class="tabs">
+<button class="tab active" data-tab="home">الرئيسية</button>
+<button class="tab" data-tab="attendance">الحضور والانصراف</button>
+<button class="tab" data-tab="period">كشف المدة</button>
+<button class="tab" data-tab="shifts">السهرة</button>
+<button class="tab" data-tab="settings">الإعدادات</button>
+</div>
+
+<section id="home" class="panel active">
+<div class="grid">
+<div class="card"><div class="muted">الوقت الحالي</div><div class="big" id="clock">--:--:--</div><div class="muted" id="today"></div></div>
+<div class="card"><div class="muted">حالة اليوم</div><div class="big" id="status">لم يتم تسجيل الحضور</div><div class="muted" id="attendanceInfo">سجل دخولك لبدء اليوم</div></div>
+<div class="card"><div class="muted">إجمالي المستحقات في المدة المحددة</div><div class="big" id="total">0.00 ج.م</div><div class="muted">اضغط على «كشف المدة» لمراجعة التفاصيل</div></div>
+<div class="card"><div class="muted">نظام العمل</div><div class="big">08:00 – 17:00</div><div class="muted">9 ساعات حضور − ساعة راحة ثابتة = 8 ساعات عمل</div></div>
+</div>
+<div class="card" style="margin-top:12px"><h2>إجراءات سريعة</h2><div class="actions"><button id="checkIn">تسجيل الحضور</button><button id="checkOut" class="secondary">تسجيل الانصراف</button><button class="secondary" onclick="showTab('shifts')">تسجيل سهرة</button></div></div>
+<div class="notice" style="margin-top:12px">التذكيرات: 07:55 تذكير الحضور، 16:30 تذكير بخصوص السهرة قبل الانصراف، 16:55 تذكير الانصراف. يلزم السماح بالإشعارات وترك التطبيق/المتصفح يعمل للحصول على تنبيهات موثوقة؛ المتصفح قد يوقف التذكيرات عند إغلاقه أو تقييد عمله بالخلفية.</div>
+</section>
+
+<section id="attendance" class="panel">
+<div class="grid">
+<div class="card"><h2>تسجيل الحضور</h2><div class="muted">يتم أخذ الوقت من ساعة الجهاز لحظة الضغط.</div><button id="checkIn2" style="margin-top:12px">تسجيل الحضور الآن</button></div>
+<div class="card"><h2>تسجيل الانصراف</h2><div class="muted">يسجل وقت الانصراف الفعلي بالدقيقة.</div><button id="checkOut2" class="secondary" style="margin-top:12px">تسجيل الانصراف الآن</button></div>
+</div>
+<div class="card" style="margin-top:12px"><h2>سجل اليوم</h2><div id="dayRecord" class="muted">لا توجد بصمات مسجلة اليوم.</div></div>
+</section>
+
+<section id="period" class="panel">
+<div class="card">
+<h2>تحديد بداية ونهاية المدة</h2>
+<div class="row">
+<div><label for="startDate">بداية المدة</label><input type="date" id="startDate" lang="en"></div>
+<div><label for="endDate">نهاية المدة</label><input type="date" id="endDate" lang="en"></div>
+</div>
+<div class="actions"><button id="applyRange">عرض كشف المدة</button><button id="currentCycle" class="secondary">آخر 14 يومًا</button><button id="exportCsv" class="secondary">تصدير CSV</button></div>
+</div>
+<div class="grid" style="margin-top:12px">
+<div class="card"><div class="muted">أجر الأيام المستحقة</div><div class="big" id="baseTotal">0.00</div></div>
+<div class="card"><div class="muted">صافي الإضافي والسهرة</div><div class="big success" id="extraTotal">0.00</div></div>
+<div class="card"><div class="muted">إجمالي الخصومات</div><div class="big dangerText" id="deductTotal">0.00</div></div>
+<div class="card"><div class="muted">الصافي</div><div class="big" id="netTotal">0.00</div></div>
+</div>
+<div class="card" style="margin-top:12px"><h2>تفاصيل الأيام</h2><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الحضور</th><th>الانصراف</th><th>التأخير</th><th>الإضافي</th><th>السهرة</th><th>الصافي</th></tr></thead><tbody id="reportRows"></tbody></table></div><div id="noRows" class="empty">لا توجد سجلات في المدة المحددة.</div></div>
+</section>
+
+<section id="shifts" class="panel">
+<div class="card"><h2>تسجيل سهرة</h2><div class="row">
+<div><label>تاريخ السهرة</label><input type="date" id="shiftDate" lang="en"></div>
+<div><label>بداية السهرة</label><input type="time" id="shiftStart" lang="en" value="17:00"></div>
+<div><label>نهاية السهرة</label><input type="time" id="shiftEnd" lang="en" value="20:00"></div>
+<div><label>ملاحظة (اختياري)</label><input id="shiftNote" placeholder="مثلاً: سهرة إضافية"></div>
+</div><div class="actions"><button id="saveShift">حفظ السهرة</button></div><p class="muted">المدة تُحسب بالدقيقة، ويمكن أن تنتهي السهرة بعد منتصف الليل. سعر الساعة = اليومية ÷ 8.</p></div>
+<div class="card" style="margin-top:12px"><h2>سجل السهرات</h2><div id="shiftList" class="muted">لا توجد سهرات مسجلة.</div></div>
+</section>
+
+<section id="settings" class="panel">
+<div class="card"><h2>إعدادات الأجر والدوام</h2>
+<label>أجر اليوم (جنيه)</label><select id="dailyWage" lang="en"><option>300</option><option selected>330</option><option>350</option><option>400</option></select>
+<div class="row"><div><label>بداية الدوام</label><input type="time" id="workStart" lang="en" value="08:00"></div><div><label>نهاية الدوام</label><input type="time" id="workEnd" lang="en" value="17:00"></div></div>
+<div class="row"><div><label>بداية الراحة الثابتة</label><input type="time" id="breakStart" lang="en" value="13:00"></div><div><label>نهاية الراحة</label><input type="time" id="breakEnd" lang="en" value="14:00"></div></div>
+<h2 style="margin-top:20px">التذكيرات</h2>
+<div class="switchline"><div><b>تذكير الحضور</b><div class="muted">قبل الدوام بـ5 دقائق</div></div><input type="checkbox" id="remindIn" checked></div>
+<div class="switchline"><div><b>تذكير السهرة</b><div class="muted">قبل الانصراف بنصف ساعة</div></div><input type="checkbox" id="remindNight" checked></div>
+<div class="switchline"><div><b>تذكير الانصراف</b><div class="muted">قبل الانصراف بـ5 دقائق</div></div><input type="checkbox" id="remindOut" checked></div>
+<div class="actions"><button id="saveSettings">حفظ الإعدادات</button><button id="enableNotifications" class="secondary">تفعيل الإشعارات</button><button id="testNotification" class="secondary">تجربة إشعار</button></div>
+</div>
+<div class="card" style="margin-top:12px"><h2>البيانات والنسخ الاحتياطي</h2><div class="actions"><button id="backup" class="secondary">تصدير نسخة احتياطية</button><label class="btn" style="display:inline-block;margin:0;background:#edf2fa;color:#142544">استعادة نسخة<input type="file" id="restoreFile" accept="application/json" style="display:none"></label><button id="clearData" class="danger">مسح كل البيانات</button></div></div>
+</section>
+<footer>RenderShift v0.2.1 · تُحفظ البيانات محليًا على هذا الجهاز</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const parseTime=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+const fmt=n=>Number(n||0).toLocaleString('en-US-u-nu-latn',{minimumFractionDigits:2,maximumFractionDigits:2});
+const minutesBetween=(a,b)=>{let x=parseTime(a),y=parseTime(b);if(y<x)y+=1440;return y-x};
+const defaultData={settings:{wage:330,start:'08:00',end:'17:00',breakStart:'13:00',breakEnd:'14:00',remindIn:true,remindNight:true,remindOut:true},attendance:[],shifts:[],bonuses:[],deductions:[]};
+let db=load();
+function load(){try{return {...structuredClone(defaultData),...JSON.parse(localStorage.getItem('rendershift_v020')||'{}')}}catch{return structuredClone(defaultData)}}
+function save(){localStorage.setItem('rendershift_v020',JSON.stringify(db));render()}
+function moneyRate(){return Number(db.settings.wage)/480}
+function showTab(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id));if(id==='period')renderReport()}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.tab)));
+function recordToday(){return db.attendance.find(x=>x.date===todayISO())}
+function punch(kind){const d=todayISO(),t=new Date().toTimeString().slice(0,5);let r=recordToday();if(kind==='in'){if(r?.in){alert('تم تسجيل الحضور بالفعل اليوم.');return}if(!r){r={date:d,in:null,out:null};db.attendance.push(r)}r.in=t}else{if(!r?.in){alert('سجل الحضور أولاً.');return}if(r.out){alert('تم تسجيل الانصراف بالفعل اليوم.');return}r.out=t}save();alert(kind==='in'?`تم تسجيل الحضور ${t}`:`تم تسجيل الانصراف ${t}`)}
+['checkIn','checkIn2'].forEach(id=>$(id).onclick=()=>punch('in'));['checkOut','checkOut2'].forEach(id=>$(id).onclick=()=>punch('out'));
+function calcDay(r){const s=db.settings,rate=moneyRate(),start=parseTime(s.start),end=parseTime(s.end);let late=0,early=0,extra=0,base=0;
+if(r.in){late=Math.max(0,parseTime(r.in)-start);extra+=Math.max(0,start-parseTime(r.in))}
+if(r.out){early=Math.max(0,end-parseTime(r.out));extra+=Math.max(0,parseTime(r.out)-end)}
+// A completed attendance day starts from the full daily wage; lateness/early departure are deducted once, separately.
+if(r.in&&r.out)base=Number(s.wage);
+const deduction=(late+early)*rate;
+const shiftMinutes=db.shifts.filter(x=>x.date===r.date).reduce((a,x)=>a+x.minutes,0);
+const shiftPay=shiftMinutes*rate;
+const extraPay=extra*rate;
+return {late,early,extra,base,deduction,shiftMinutes,shiftPay,extraPay,net:base-deduction+extraPay+shiftPay};}
+function range(){return {a:$('startDate').value,b:$('endDate').value}}
+function rowsForRange(){const {a,b}=range();if(!a||!b||a>b)return [];const dates=new Set([...db.attendance.map(r=>r.date),...db.shifts.map(r=>r.date)]);return [...dates].filter(d=>d>=a&&d<=b).sort().map(date=>db.attendance.find(r=>r.date===date)||{date,in:null,out:null})}
+function renderReport(){const rs=rowsForRange(),body=$('reportRows');body.innerHTML='';let base=0,extra=0,deduct=0,net=0;rs.forEach(r=>{const c=calcDay(r);base+=c.base;extra+=c.extraPay+c.shiftPay;deduct+=c.deduction;net+=c.net;const tr=document.createElement('tr');[r.date,r.in||'—',r.out||'—',c.late+' د',c.extra+' د',c.shiftMinutes+' د',fmt(c.net)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});body.appendChild(tr)});$('noRows').style.display=rs.length?'none':'block';$('baseTotal').textContent=fmt(base)+' ج.م';$('extraTotal').textContent=fmt(extra)+' ج.م';$('deductTotal').textContent=fmt(deduct)+' ج.م';$('netTotal').textContent=fmt(net)+' ج.م';$('total').textContent=fmt(net)+' ج.م'}
+$('applyRange').onclick=renderReport;
+$('currentCycle').onclick=()=>{const end=new Date(),start=new Date();start.setDate(start.getDate()-13);$('startDate').value=start.toISOString().slice(0,10);$('endDate').value=end.toISOString().slice(0,10);renderReport()};
+$('exportCsv').onclick=()=>{const rs=rowsForRange();let lines=[['التاريخ','الحضور','الانصراف','التأخير بالدقائق','الإضافي بالدقائق','السهرة بالدقائق','الصافي بالجنيه']];rs.forEach(r=>{let c=calcDay(r);lines.push([r.date,r.in||'',r.out||'',c.late,c.extra,c.shiftMinutes,c.net.toFixed(2)])});const csv='\ufeff'+lines.map(a=>a.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');download('RenderShift-report.csv',new Blob([csv],{type:'text/csv;charset=utf-8'}))};
+function download(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+$('saveShift').onclick=()=>{const date=$('shiftDate').value,start=$('shiftStart').value,end=$('shiftEnd').value;if(!date||!start||!end){alert('أكمل تاريخ وبداية ونهاية السهرة.');return}const mins=minutesBetween(start,end);db.shifts.push({id:crypto.randomUUID(),date,start,end,minutes:mins,note:$('shiftNote').value});$('shiftNote').value='';save();alert(`تم حفظ السهرة: ${mins} دقيقة`)};
+function renderShifts(){$('shiftList').innerHTML='';if(!db.shifts.length){$('shiftList').textContent='لا توجد سهرات مسجلة.';return}db.shifts.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(s=>{const div=document.createElement('div');div.className='switchline';const span=document.createElement('span');span.textContent=`${s.date} · ${s.start} – ${s.end} · ${s.minutes} دقيقة · ${fmt(s.minutes*moneyRate())} ج.م`;const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>{if(confirm('حذف السهرة؟')){db.shifts=db.shifts.filter(x=>x.id!==s.id);save()}};div.append(span,del);$('shiftList').append(div)})}
+function render(){const r=recordToday();$('status').textContent=r?.out?'انتهى الدوام':r?.in?'تم تسجيل الحضور':'لم يتم تسجيل الحضور';$('attendanceInfo').textContent=r?`الحضور: ${r.in||'—'} · الانصراف: ${r.out||'—'}`:'سجل دخولك لبدء اليوم';$('dayRecord').textContent=r?`الحضور: ${r.in||'—'} | الانصراف: ${r.out||'—'}`:'لا توجد بصمات مسجلة اليوم.';renderShifts();renderReport()}
+function tick(){$('clock').textContent=new Date().toLocaleTimeString('en-US-u-nu-latn',{hour12:false});$('today').textContent=new Date().toLocaleDateString('en-US-u-nu-latn',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}
+function saveSettings(){db.settings={wage:Number($('dailyWage').value),start:$('workStart').value,end:$('workEnd').value,breakStart:$('breakStart').value,breakEnd:$('breakEnd').value,remindIn:$('remindIn').checked,remindNight:$('remindNight').checked,remindOut:$('remindOut').checked};save();alert('تم حفظ الإعدادات.')}
+$('saveSettings').onclick=saveSettings;
+function fillSettings(){const s=db.settings;$('dailyWage').value=s.wage;$('workStart').value=s.start;$('workEnd').value=s.end;$('breakStart').value=s.breakStart;$('breakEnd').value=s.breakEnd;$('remindIn').checked=s.remindIn;$('remindNight').checked=s.remindNight;$('remindOut').checked=s.remindOut}
+async function notify(title,body){if(!('Notification'in window)){alert('المتصفح لا يدعم الإشعارات.');return}if(Notification.permission==='granted'){new Notification(title,{body,icon:'icon-192.png'})}else if(Notification.permission!=='denied'){const p=await Notification.requestPermission();if(p==='granted')new Notification(title,{body,icon:'icon-192.png'})}}
+$('enableNotifications').onclick=async()=>{if(!('Notification'in window)){alert('الإشعارات غير مدعومة في هذا المتصفح.');return}const p=await Notification.requestPermission();alert(p==='granted'?'تم السماح بالإشعارات.':'لم يتم السماح بالإشعارات.')};
+$('testNotification').onclick=()=>notify('RenderShift','دي رسالة تجريبية للتأكد من عمل الإشعارات.');
+let sent={};
+function checkReminders(){const now=new Date(),date=todayISO(),day=now.getDay(),mins=now.getHours()*60+now.getMinutes(),s=db.settings;
+if(day===5)return;
+const reminders=[{key:'in',at:parseTime(s.start)-5,on:s.remindIn,title:'تذكير الحضور',body:'متبقي 5 دقائق على موعد الحضور.'},{key:'night',at:parseTime(s.end)-30,on:s.remindNight,title:'تذكير السهرة',body:'متبقي نصف ساعة على موعد الانصراف. هل لديك سهرة؟'},{key:'out',at:parseTime(s.end)-5,on:s.remindOut,title:'تذكير الانصراف',body:'متبقي 5 دقائق على موعد الانصراف.'}];
+reminders.forEach(x=>{const k=date+'-'+x.key;if(x.on&&mins===x.at&&!sent[k]){sent[k]=true;notify(x.title,x.body)}})}
+$('backup').onclick=()=>download('RenderShift-backup.json',new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));
+$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.settings||!Array.isArray(d.attendance)||!Array.isArray(d.shifts))throw 0;db=d;save();fillSettings();alert('تمت استعادة النسخة الاحتياطية.')}catch{alert('ملف النسخة الاحتياطية غير صالح.')}};
+$('clearData').onclick=()=>{if(confirm('هل أنت متأكد من مسح جميع سجلات التطبيق؟ لا يمكن التراجع.')){db=structuredClone(defaultData);save();fillSettings()}};
+$('shiftDate').value=todayISO();$('startDate').value=(()=>{let d=new Date();d.setDate(d.getDate()-13);return d.toISOString().slice(0,10)})();$('endDate').value=todayISO();
+fillSettings();tick();setInterval(tick,1000);setInterval(checkReminders,15000);render();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body></html>
