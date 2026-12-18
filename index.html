@@ -119,11 +119,11 @@ header{padding-bottom:50px}
 <div id="daySummary" class="actions" style="margin-top:12px"></div>
 <div class="actions"><button id="fillMissing" class="secondary">تعبئة الأيام الفاضية بالدوام الكامل (عدا الجمعة)</button></div>
 <div id="dayRows" style="margin-top:8px"></div></div>
-<div class="card" id="dayForm" style="margin-top:12px"><h2 id="dayFormTitle">إضافة / تعديل يوم</h2><div class="muted">اختار اليوم اللي فاتك تسجله، وحط وقت حضورك وانصرافك، ولو سهرت حط بداية ونهاية السهرة. لو اليوم مسجل هيتم استبداله.</div>
+<div class="card" id="dayForm" style="margin-top:12px"><h2 id="dayFormTitle">إضافة / تعديل يوم</h2><div class="muted">اختار اليوم اللي فاتك تسجله وحط وقت الحضور والانصراف. أي وقت بعد نهاية الدوام (17:00) بيتحسب تلقائي سهرة/إضافي بالدقيقة، من غير ما تحتاج تسجل سهرة لوحدها. لو اليوم مسجل هيتم استبداله.</div>
 <label for="dayDate">التاريخ</label><input type="date" id="dayDate" lang="en">
 <div class="row"><div><label for="dayIn">وقت الحضور</label><input type="time" id="dayIn" lang="en"></div><div><label for="dayOut">وقت الانصراف</label><input type="time" id="dayOut" lang="en"></div></div>
-<div class="row"><div><label for="dayShiftStart">بداية السهرة (اختياري)</label><input type="time" id="dayShiftStart" lang="en"></div><div><label for="dayShiftEnd">نهاية السهرة (اختياري)</label><input type="time" id="dayShiftEnd" lang="en"></div></div>
-<div class="actions"><button id="saveDay">حفظ اليوم</button><button id="clearDayShift" class="secondary" type="button">بدون سهرة</button></div></div>
+<div id="dayPreview" class="notice" style="margin-top:14px"></div>
+<div class="actions"><button id="saveDay">حفظ اليوم</button></div></div>
 </section>
 
 <section id="period" class="panel">
@@ -141,7 +141,7 @@ header{padding-bottom:50px}
 <div class="card"><div class="muted">إجمالي الخصومات</div><div class="big dangerText" id="deductTotal">0.00</div></div>
 <div class="card"><div class="muted">الصافي</div><div class="big" id="netTotal">0.00</div></div>
 </div>
-<div class="card" style="margin-top:12px"><h2>تفاصيل الأيام</h2><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الحضور</th><th>الانصراف</th><th>التأخير</th><th>الإضافي</th><th>السهرة</th><th>الصافي</th></tr></thead><tbody id="reportRows"></tbody></table></div><div id="noRows" class="empty">لا توجد سجلات في المدة المحددة.</div></div>
+<div class="card" style="margin-top:12px"><h2>تفاصيل الأيام</h2><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الحضور</th><th>الانصراف</th><th>التأخير</th><th>سهرة/إضافي (تلقائي)</th><th>سهرة يدوية</th><th>الصافي</th></tr></thead><tbody id="reportRows"></tbody></table></div><div id="noRows" class="empty">لا توجد سجلات في المدة المحددة.</div></div>
 </section>
 
 <section id="shifts" class="panel">
@@ -150,7 +150,7 @@ header{padding-bottom:50px}
 <div><label>بداية السهرة</label><input type="time" id="shiftStart" lang="en" value="17:00"></div>
 <div><label>نهاية السهرة</label><input type="time" id="shiftEnd" lang="en" value="20:00"></div>
 <div><label>ملاحظة (اختياري)</label><input id="shiftNote" placeholder="مثلاً: سهرة إضافية"></div>
-</div><div class="actions"><button id="saveShift">حفظ السهرة</button></div><p class="muted">المدة تُحسب بالدقيقة، ويمكن أن تنتهي السهرة بعد منتصف الليل. سعر الساعة = اليومية ÷ 8.</p></div>
+</div><div class="actions"><button id="saveShift">حفظ السهرة</button></div><p class="muted">ملاحظة: الوقت بعد 17:00 في الانصراف بيتحسب تلقائي كسهرة/إضافي، فمتسجلهوش هنا تاني. الشاشة دي للسهرات المنفصلة فقط (مثلاً يوم إجازة).</p><p class="muted">المدة تُحسب بالدقيقة، ويمكن أن تنتهي السهرة بعد منتصف الليل. سعر الساعة = اليومية ÷ 8.</p></div>
 <div class="card" style="margin-top:12px"><h2>سجل السهرات</h2><div id="shiftList" class="muted">لا توجد سهرات مسجلة.</div></div>
 </section>
 
@@ -167,7 +167,7 @@ header{padding-bottom:50px}
 </div>
 <div class="card" style="margin-top:12px"><h2>البيانات والنسخ الاحتياطي</h2><div class="actions"><button id="backup" class="secondary">تصدير نسخة احتياطية</button><label class="btn" style="display:inline-block;margin:0;background:#edf2fa;color:#142544">استعادة نسخة<input type="file" id="restoreFile" accept="application/json" style="display:none"></label><button id="clearData" class="danger">مسح كل البيانات</button></div></div>
 </section>
-<footer>RenderShift v0.3.0 · تُحفظ البيانات محليًا على هذا الجهاز</footer>
+<footer>RenderShift v0.3.1 · تُحفظ البيانات محليًا على هذا الجهاز</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -200,27 +200,26 @@ function rowsForRange(){const {a,b}=range();if(!a||!b||a>b)return [];const dates
 function renderReport(){const rs=rowsForRange(),body=$('reportRows');body.innerHTML='';let base=0,extra=0,deduct=0,net=0;rs.forEach(r=>{const c=calcDay(r);base+=c.base;extra+=c.extraPay+c.shiftPay;deduct+=c.deduction;net+=c.net;const tr=document.createElement('tr');[r.date,r.in||'—',r.out||'—',c.late+' د',c.extra+' د',c.shiftMinutes+' د',fmt(c.net)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});body.appendChild(tr)});$('noRows').style.display=rs.length?'none':'block';$('baseTotal').textContent=fmt(base)+' ج.م';$('extraTotal').textContent=fmt(extra)+' ج.م';$('deductTotal').textContent=fmt(deduct)+' ج.م';$('netTotal').textContent=fmt(net)+' ج.م';$('total').textContent=fmt(net)+' ج.م'}
 $('applyRange').onclick=renderReport;
 $('currentCycle').onclick=()=>{const end=new Date(),start=new Date();start.setDate(start.getDate()-13);$('startDate').value=start.toISOString().slice(0,10);$('endDate').value=end.toISOString().slice(0,10);syncRange('per')};
-$('exportCsv').onclick=()=>{const rs=rowsForRange();let lines=[['التاريخ','الحضور','الانصراف','التأخير بالدقائق','الإضافي بالدقائق','السهرة بالدقائق','الصافي بالجنيه']];rs.forEach(r=>{let c=calcDay(r);lines.push([r.date,r.in||'',r.out||'',c.late,c.extra,c.shiftMinutes,c.net.toFixed(2)])});const csv='\ufeff'+lines.map(a=>a.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');download('RenderShift-report.csv',new Blob([csv],{type:'text/csv;charset=utf-8'}))};
+$('exportCsv').onclick=()=>{const rs=rowsForRange();let lines=[['التاريخ','الحضور','الانصراف','التأخير بالدقائق','سهرة/إضافي تلقائي بالدقائق','سهرة يدوية بالدقائق','الصافي بالجنيه']];rs.forEach(r=>{let c=calcDay(r);lines.push([r.date,r.in||'',r.out||'',c.late,c.extra,c.shiftMinutes,c.net.toFixed(2)])});const csv='\ufeff'+lines.map(a=>a.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');download('RenderShift-report.csv',new Blob([csv],{type:'text/csv;charset=utf-8'}))};
 function download(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 $('saveShift').onclick=()=>{const date=$('shiftDate').value,start=$('shiftStart').value,end=$('shiftEnd').value;if(!date||!start||!end){alert('أكمل تاريخ وبداية ونهاية السهرة.');return}const mins=minutesBetween(start,end);db.shifts.push({id:crypto.randomUUID(),date,start,end,minutes:mins,note:$('shiftNote').value});$('shiftNote').value='';save();alert(`تم حفظ السهرة: ${mins} دقيقة`)};
 function renderShifts(){$('shiftList').innerHTML='';if(!db.shifts.length){$('shiftList').textContent='لا توجد سهرات مسجلة.';return}db.shifts.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(s=>{const div=document.createElement('div');div.className='switchline';const span=document.createElement('span');span.textContent=`${s.date} · ${s.start} – ${s.end} · ${s.minutes} دقيقة · ${fmt(s.minutes*moneyRate())} ج.م`;const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>{if(confirm('حذف السهرة؟')){db.shifts=db.shifts.filter(x=>x.id!==s.id);save()}};div.append(span,del);$('shiftList').append(div)})}
 
+const fmtMin=m=>{const h=Math.floor(m/60),x=m%60;return h?(x?`${h} س و${x} د`:`${h} س`):`${x} د`};
 const isoOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const dayName=iso=>new Date(iso+'T12:00:00').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'numeric'});
 const isFriday=iso=>new Date(iso+'T12:00:00').getDay()===5;
 function calDays(){const a=$('calStart').value,b=$('calEnd').value;if(!a||!b||a>b)return [];const out=[];const d=new Date(a+'T12:00:00');for(let i=0;i<93&&isoOf(d)<=b;i++){out.push(isoOf(d));d.setDate(d.getDate()+1)}return out}
-function openDay(date){const r=db.attendance.find(x=>x.date===date),sh=db.shifts.find(x=>x.date===date&&x.src==='day');$('dayDate').value=date;$('dayIn').value=r?.in||db.settings.start;$('dayOut').value=r?.out||db.settings.end;$('dayShiftStart').value=sh?.start||'';$('dayShiftEnd').value=sh?.end||'';$('dayFormTitle').textContent=(r?'تعديل يوم ':'إضافة يوم ')+dayName(date);$('dayForm').scrollIntoView({behavior:'smooth',block:'start'})}
+function openDay(date){const r=db.attendance.find(x=>x.date===date);$('dayDate').value=date;$('dayIn').value=r?.in||db.settings.start;$('dayOut').value=r?.out||db.settings.end;$('dayFormTitle').textContent=(r?'تعديل يوم ':'إضافة يوم ')+dayName(date);dayPreview();$('dayForm').scrollIntoView({behavior:'smooth',block:'start'})}
 $('addPast').onclick=()=>{const t=todayISO();const first=calDays().find(d=>d<=t&&!isFriday(d)&&!db.attendance.some(r=>r.date===d&&r.in&&r.out));openDay(first||t)};
-$('clearDayShift').onclick=()=>{$('dayShiftStart').value='';$('dayShiftEnd').value=''};
-$('saveDay').onclick=()=>{const date=$('dayDate').value,tin=$('dayIn').value,tout=$('dayOut').value,ss=$('dayShiftStart').value,se=$('dayShiftEnd').value;
+$('saveDay').onclick=()=>{const date=$('dayDate').value,tin=$('dayIn').value,tout=$('dayOut').value;
 if(!date||!tin||!tout){alert('أكمل التاريخ ووقت الحضور والانصراف.');return}
 if(parseTime(tout)<=parseTime(tin)){alert('وقت الانصراف لازم يكون بعد وقت الحضور.');return}
-if((ss&&!se)||(!ss&&se)){alert('أكمل بداية ونهاية السهرة، أو سيبهم فاضيين.');return}
 let r=db.attendance.find(x=>x.date===date);if(r&&r.in&&r.out&&!confirm('هذا اليوم مسجل بالفعل. هل تريد استبداله؟'))return;
 if(!r){r={date,in:null,out:null};db.attendance.push(r)}r.in=tin;r.out=tout;
 db.shifts=db.shifts.filter(x=>!(x.date===date&&x.src==='day'));
 let msg=`تم حفظ ${date}: ${tin} – ${tout}`;
-if(ss&&se){const mins=minutesBetween(ss,se);db.shifts.push({id:crypto.randomUUID(),date,start:ss,end:se,minutes:mins,note:'',src:'day'});msg+=` + سهرة ${mins} دقيقة`}
+{const c=calcDay(r);if(c.extra>0)msg+=` · سهرة/إضافي ${fmtMin(c.extra)}`}
 $('dayFormTitle').textContent='إضافة / تعديل يوم';save();alert(msg)};
 $('fillMissing').onclick=()=>{const t=todayISO();const miss=calDays().filter(d=>d<=t&&!isFriday(d)&&!db.attendance.some(r=>r.date===d&&r.in&&r.out));if(!miss.length){alert('مفيش أيام فاضية في المدة.');return}
 if(!confirm(`هيتم تسجيل ${miss.length} يوم بالدوام الكامل (${db.settings.start} – ${db.settings.end}). تقدر تعدل أي يوم بعدها. متابعة؟`))return;
@@ -231,7 +230,7 @@ let st,cls;if(full){st='محسوب';cls='success';counted++}else if(r&&r.in){st=
 const row=document.createElement('div');row.className='dayrow';
 const info=document.createElement('div');info.className='dayinfo';
 const l1=document.createElement('div');l1.className='dayline1';const nm=document.createElement('b');nm.textContent=dayName(d);const chip=document.createElement('span');chip.className=cls;chip.style.cssText='font-weight:700;font-size:13px';chip.textContent=st;l1.append(nm,chip);
-const l2=document.createElement('div');l2.className='muted';l2.textContent=r?.in?`\u2066${r.in} – ${r.out||'—'}\u2069`+(sh?` · سهرة ${sh} دقيقة`:''):(sh?`سهرة ${sh} دقيقة`:'—');
+const l2=document.createElement('div');l2.className='muted';{const c=full?calcDay(r):null;l2.textContent=r?.in?`\u2066${r.in} – ${r.out||'—'}\u2069`+(c&&c.extra?` · سهرة/إضافي ${fmtMin(c.extra)}`:'')+(sh?` · سهرة يدوية ${fmtMin(sh)}`:''):(sh?`سهرة يدوية ${fmtMin(sh)}`:'—')}
 info.append(l1,l2);
 const acts=document.createElement('div');acts.className='actions';acts.style.margin='0';
 const ed=document.createElement('button');ed.className='secondary';ed.textContent=r?'تعديل':'تسجيل';ed.style.padding='9px 14px';ed.onclick=()=>openDay(d);acts.appendChild(ed);
@@ -239,6 +238,15 @@ if(r){const del=document.createElement('button');del.className='danger';del.text
 row.append(info,acts);body.appendChild(row)});
 const sum=$('daySummary');sum.innerHTML='';[['أيام محسوبة',counted,'success'],['أيام غير مسجلة',missing,'dangerText'],['إجمالي أيام المدة',days.length,'']].forEach(([l,v,c])=>{const p=document.createElement('span');p.className='pill';p.textContent=`${l}: ${v}`;sum.appendChild(p)});
 if(!days.length){body.innerHTML='<div class="empty">حدد بداية ونهاية المدة.</div>'}}
+function dayPreview(){const p=$('dayPreview'),tin=$('dayIn').value,tout=$('dayOut').value,date=$('dayDate').value;
+if(!tin||!tout){p.textContent='أدخل وقت الحضور والانصراف علشان يظهر الحساب.';return}
+if(parseTime(tout)<=parseTime(tin)){p.textContent='وقت الانصراف لازم يكون بعد وقت الحضور.';return}
+const c=calcDay({date,in:tin,out:tout});const parts=[];
+parts.push(c.extra?`سهرة/إضافي تلقائي: ${fmtMin(c.extra)} = ${fmt(c.extraPay)} ج.م`:'مفيش وقت إضافي في اليوم ده');
+if(c.late)parts.push(`تأخير ${fmtMin(c.late)}`);if(c.early)parts.push(`انصراف مبكر ${fmtMin(c.early)}`);
+if(c.shiftMinutes)parts.push(`سهرة يدوية ${fmtMin(c.shiftMinutes)}`);
+parts.push(`صافي اليوم: ${fmt(c.net)} ج.م`);p.textContent=parts.join(' · ')}
+['dayDate','dayIn','dayOut'].forEach(i=>$(i).addEventListener('input',dayPreview));
 function syncRange(from){const a=$(from==='cal'?'calStart':'startDate').value,b=$(from==='cal'?'calEnd':'endDate').value;$('calStart').value=a;$('calEnd').value=b;$('startDate').value=a;$('endDate').value=b;db.cal={start:a,end:b};save()}
 ['calStart','calEnd'].forEach(i=>$(i).onchange=()=>syncRange('cal'));['startDate','endDate'].forEach(i=>$(i).onchange=()=>syncRange('per'));
 function render(){const r=recordToday();$('status').textContent=r?.out?'انتهى الدوام':r?.in?'تم تسجيل الحضور':'لم يتم تسجيل الحضور';$('attendanceInfo').textContent=r?`الحضور: ${r.in||'—'} · الانصراف: ${r.out||'—'}`:'سجل دخولك لبدء اليوم';$('dayRecord').textContent=r?`الحضور: ${r.in||'—'} | الانصراف: ${r.out||'—'}`:'لا توجد بصمات مسجلة اليوم.';renderShifts();renderDays();renderReport()}
@@ -258,7 +266,7 @@ $('backup').onclick=()=>download('RenderShift-backup.json',new Blob([JSON.string
 $('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.settings||!Array.isArray(d.attendance)||!Array.isArray(d.shifts))throw 0;db=d;save();fillSettings();alert('تمت استعادة النسخة الاحتياطية.')}catch{alert('ملف النسخة الاحتياطية غير صالح.')}};
 $('clearData').onclick=()=>{if(confirm('هل أنت متأكد من مسح جميع سجلات التطبيق؟ لا يمكن التراجع.')){db=structuredClone(defaultData);save();fillSettings()}};
 $('shiftDate').value=todayISO();$('startDate').value=(()=>{let d=new Date();d.setDate(d.getDate()-13);return d.toISOString().slice(0,10)})();$('endDate').value=todayISO();
-if(db.cal&&db.cal.start&&db.cal.end){$('startDate').value=db.cal.start;$('endDate').value=db.cal.end}$('calStart').value=$('startDate').value;$('calEnd').value=$('endDate').value;$('dayDate').value=todayISO();$('dayIn').value=db.settings.start;$('dayOut').value=db.settings.end;fillSettings();tick();setInterval(tick,1000);setInterval(checkReminders,15000);render();
+if(db.cal&&db.cal.start&&db.cal.end){$('startDate').value=db.cal.start;$('endDate').value=db.cal.end}$('calStart').value=$('startDate').value;$('calEnd').value=$('endDate').value;$('dayDate').value=todayISO();$('dayIn').value=db.settings.start;$('dayOut').value=db.settings.end;fillSettings();dayPreview();tick();setInterval(tick,1000);setInterval(checkReminders,15000);render();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body></html>
