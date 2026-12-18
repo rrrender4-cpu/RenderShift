@@ -1,19 +1,33 @@
-create table if not exists public.rendershift_cloud_data_test (
+create schema if not exists rendershift_test;
+
+do $$
+begin
+  if to_regclass('public.rendershift_cloud_data_test') is not null
+     and to_regclass('rendershift_test.rendershift_cloud_data_test') is null then
+    alter table public.rendershift_cloud_data_test set schema rendershift_test;
+  end if;
+end
+$$;
+
+create table if not exists rendershift_test.rendershift_cloud_data_test (
   user_id uuid primary key references auth.users (id) on delete cascade,
   payload jsonb not null check (jsonb_typeof(payload) = 'object'),
   updated_at timestamptz not null default now()
 );
 
-alter table public.rendershift_cloud_data_test enable row level security;
+alter table rendershift_test.rendershift_cloud_data_test enable row level security;
 
-revoke all on public.rendershift_cloud_data_test from anon;
-grant select, insert, update, delete on public.rendershift_cloud_data_test to authenticated;
+revoke all on schema rendershift_test from public, anon;
+grant usage on schema rendershift_test to authenticated;
+
+revoke all on rendershift_test.rendershift_cloud_data_test from public, anon;
+grant select, insert, update, delete on rendershift_test.rendershift_cloud_data_test to authenticated;
 
 drop policy if exists "Users can access their own RenderShift test data"
-  on public.rendershift_cloud_data_test;
+  on rendershift_test.rendershift_cloud_data_test;
 
 create policy "Users can access their own RenderShift test data"
-  on public.rendershift_cloud_data_test
+  on rendershift_test.rendershift_cloud_data_test
   for all
   to authenticated
   using (auth.uid() = user_id)

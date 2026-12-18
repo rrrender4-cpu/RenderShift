@@ -1,0 +1,31 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.rrrender4cpu.rendershift.test'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.rrrender4cpu.rendershift.test'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.5.0-test.2'
+
+        buildConfigField 'String', 'SUPABASE_URL', '"https://ggodqaqjklemjkckvwad.supabase.co"'
+        buildConfigField 'String', 'SUPABASE_PUBLISHABLE_KEY', '"sb_publishable_iLpVRNPJlckOnj9XlW0pcA_Swhlmblg"'
+        buildConfigField 'String', 'SUPABASE_SCHEMA', '"rendershift_test"'
+        buildConfigField 'String', 'SUPABASE_TABLE', '"rendershift_cloud_data_test"'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+}
+
+dependencies {
+    implementation 'androidx.work:work-runtime:2.10.1'
+    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
+}
