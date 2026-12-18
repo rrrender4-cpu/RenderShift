@@ -6,6 +6,7 @@ import androidx.work.Constraints;
 import androidx.work.ExistingWorkPolicy;
 import androidx.work.NetworkType;
 import androidx.work.OneTimeWorkRequest;
+import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 
 import java.time.Duration;
@@ -19,6 +20,18 @@ public final class DailySyncScheduler {
     }
 
     public static void ensureScheduled(Context context) {
+        NotificationHelper.createChannel(context);
+        PeriodicWorkRequest reminderRequest = new PeriodicWorkRequest.Builder(
+                ReminderWorker.class,
+                15,
+                TimeUnit.MINUTES)
+                .setInitialDelay(1, TimeUnit.MINUTES)
+                .build();
+        WorkManager.getInstance(context.getApplicationContext()).enqueueUniquePeriodicWork(
+                "rendershift-test-reminders",
+                androidx.work.ExistingPeriodicWorkPolicy.UPDATE,
+                reminderRequest);
+
         ZonedDateTime now = ZonedDateTime.now();
         ZonedDateTime nextRun = now.withHour(5).withMinute(0).withSecond(0).withNano(0);
         if (now.isAfter(nextRun)) {
