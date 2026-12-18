@@ -100,20 +100,15 @@ public sealed class SyncWorker : BackgroundService
         var hour = _config.GetValue("Sync:Hour", 5);
         var minute = _config.GetValue("Sync:Minute", 0);
         var pollMinutes = Math.Max(1, _config.GetValue("Sync:PollIntervalMinutes", 15));
-        var lastRunDate = DateOnly.MinValue;
 
         while (!stoppingToken.IsCancellationRequested)
         {
             var now = DateTime.Now;
             var scheduledTimeReached = now.Hour > hour
                 || (now.Hour == hour && now.Minute >= minute);
-            var shouldRun = scheduledTimeReached && lastRunDate != DateOnly.FromDateTime(now);
-            if (shouldRun)
+            if (scheduledTimeReached)
             {
-                if (await RunOnceAsync(stoppingToken))
-                {
-                    lastRunDate = DateOnly.FromDateTime(now);
-                }
+                await RunOnceAsync(stoppingToken);
             }
 
             await Task.Delay(TimeSpan.FromMinutes(pollMinutes), stoppingToken);

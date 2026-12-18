@@ -1,6 +1,6 @@
 {
-  "name": "RenderShift - نسخة اختبار",
-  "short_name": "RS Test",
+  "name": "RenderShift",
+  "short_name": "RenderShift",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
