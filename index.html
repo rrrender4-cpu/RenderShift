@@ -91,7 +91,7 @@ header{padding-bottom:50px}
 <button class="tab active" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><span>الرئيسية</span></button>
 <button class="tab" data-tab="attendance"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>الحضور والانصراف</span></button>
 <button class="tab" data-tab="period"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3.5v3M15 3.5v3"/></svg><span>كشف المدة</span></button>
-<button class="tab" data-tab="shifts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg><span>السهرة</span></button>
+<button class="tab" data-tab="employees"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3.5 20v-2a5.5 5.5 0 0 1 11 0v2M14.5 14.5a5 5 0 0 1 6 4.8V20"/></svg><span>الموظفون</span></button>
 <button class="tab" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg><span>الإعدادات</span></button>
 </div>
 
@@ -102,7 +102,7 @@ header{padding-bottom:50px}
 <div class="card"><div class="muted">إجمالي المستحقات في المدة المحددة</div><div class="big" id="total">0.00 ج.م</div><div class="muted">اضغط على «كشف المدة» لمراجعة التفاصيل</div></div>
 <div class="card"><div class="muted">نظام العمل</div><div class="big">08:00 – 17:00</div><div class="muted">9 ساعات حضور − ساعة راحة ثابتة = 8 ساعات عمل</div></div>
 </div>
-<div class="card" style="margin-top:12px"><h2>إجراءات سريعة</h2><div class="actions"><button id="checkIn">تسجيل الحضور</button><button id="checkOut" class="secondary">تسجيل الانصراف</button><button class="secondary" onclick="showTab('shifts')">تسجيل سهرة</button></div></div>
+<div class="card" style="margin-top:12px"><h2>إجراءات سريعة</h2><div class="actions"><button id="checkIn">تسجيل الحضور</button><button id="checkOut" class="secondary">تسجيل الانصراف</button><button class="secondary" onclick="showTab('employees')">الموظفون</button></div></div>
 <div class="notice" style="margin-top:12px">التذكيرات: 07:55 تذكير الحضور، 16:30 تذكير بخصوص السهرة قبل الانصراف، 16:55 تذكير الانصراف. يلزم السماح بالإشعارات وترك التطبيق/المتصفح يعمل للحصول على تنبيهات موثوقة؛ المتصفح قد يوقف التذكيرات عند إغلاقه أو تقييد عمله بالخلفية.</div>
 </section>
 
@@ -141,17 +141,22 @@ header{padding-bottom:50px}
 <div class="card"><div class="muted">إجمالي الخصومات</div><div class="big dangerText" id="deductTotal">0.00</div></div>
 <div class="card"><div class="muted">الصافي</div><div class="big" id="netTotal">0.00</div></div>
 </div>
-<div class="card" style="margin-top:12px"><h2>تفاصيل الأيام</h2><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الحضور</th><th>الانصراف</th><th>التأخير</th><th>سهرة/إضافي (تلقائي)</th><th>سهرة يدوية</th><th>الصافي</th></tr></thead><tbody id="reportRows"></tbody></table></div><div id="noRows" class="empty">لا توجد سجلات في المدة المحددة.</div></div>
+<div class="card" style="margin-top:12px"><h2>تفاصيل الأيام</h2><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الحضور</th><th>الانصراف</th><th>التأخير</th><th>سهرة/إضافي مسائي (تلقائي)</th><th>إضافي مبكر (تلقائي)</th><th>الصافي</th></tr></thead><tbody id="reportRows"></tbody></table></div><div id="noRows" class="empty">لا توجد سجلات في المدة المحددة.</div></div>
 </section>
 
-<section id="shifts" class="panel">
-<div class="card"><h2>تسجيل سهرة</h2><div class="row">
-<div><label>تاريخ السهرة</label><input type="date" id="shiftDate" lang="en"></div>
-<div><label>بداية السهرة</label><input type="time" id="shiftStart" lang="en" value="17:00"></div>
-<div><label>نهاية السهرة</label><input type="time" id="shiftEnd" lang="en" value="20:00"></div>
-<div><label>ملاحظة (اختياري)</label><input id="shiftNote" placeholder="مثلاً: سهرة إضافية"></div>
-</div><div class="actions"><button id="saveShift">حفظ السهرة</button></div><p class="muted">ملاحظة: الوقت بعد 17:00 في الانصراف بيتحسب تلقائي كسهرة/إضافي، فمتسجلهوش هنا تاني. الشاشة دي للسهرات المنفصلة فقط (مثلاً يوم إجازة).</p><p class="muted">المدة تُحسب بالدقيقة، ويمكن أن تنتهي السهرة بعد منتصف الليل. سعر الساعة = اليومية ÷ 8.</p></div>
-<div class="card" style="margin-top:12px"><h2>سجل السهرات</h2><div id="shiftList" class="muted">لا توجد سهرات مسجلة.</div></div>
+<section id="employees" class="panel">
+<div class="card"><h2>إدارة الموظفين</h2>
+<div class="row">
+<div><label for="employeeName">الاسم الكامل</label><input id="employeeName" autocomplete="name"></div>
+<div><label for="employeeCode">كود الموظف</label><input id="employeeCode"></div>
+<div><label for="employeeJob">المسمى الوظيفي</label><input id="employeeJob"></div>
+<div><label for="employeeDepartment">القسم</label><input id="employeeDepartment"></div>
+<div><label for="employeeWage">أجر اليوم (ج.م)</label><input type="number" id="employeeWage" min="0" step="0.01" lang="en"></div>
+<div><label for="employeeStart">تاريخ التعيين</label><input type="date" id="employeeStart" lang="en"></div>
+</div>
+<div class="actions"><button id="saveEmployee">حفظ الموظف</button><button id="resetEmployee" class="secondary">جديد</button></div>
+</div>
+<div class="card" style="margin-top:12px"><h2>قائمة الموظفين</h2><div class="tablewrap"><table><thead><tr><th>الموظف</th><th>الكود</th><th>القسم</th><th>الوظيفة</th><th>الأجر</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="employeeRows"></tbody></table></div><div id="noEmployees" class="empty">لا يوجد موظفون مسجلون.</div></div>
 </section>
 
 <section id="settings" class="panel">
@@ -167,7 +172,7 @@ header{padding-bottom:50px}
 </div>
 <div class="card" style="margin-top:12px"><h2>البيانات والنسخ الاحتياطي</h2><div class="actions"><button id="backup" class="secondary">تصدير نسخة احتياطية</button><label class="btn" style="display:inline-block;margin:0;background:#edf2fa;color:#142544">استعادة نسخة<input type="file" id="restoreFile" accept="application/json" style="display:none"></label><button id="clearData" class="danger">مسح كل البيانات</button></div></div>
 </section>
-<footer>RenderShift v0.3.1 · تُحفظ البيانات محليًا على هذا الجهاز</footer>
+<footer>RenderShift v0.4.0 · تُحفظ البيانات محليًا على هذا الجهاز</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -175,35 +180,44 @@ const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.get
 const parseTime=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
 const fmt=n=>Number(n||0).toLocaleString('en-US-u-nu-latn',{minimumFractionDigits:2,maximumFractionDigits:2});
 const minutesBetween=(a,b)=>{let x=parseTime(a),y=parseTime(b);if(y<x)y+=1440;return y-x};
-const defaultData={settings:{wage:330,start:'08:00',end:'17:00',breakStart:'13:00',breakEnd:'14:00',remindIn:true,remindNight:true,remindOut:true},attendance:[],shifts:[],bonuses:[],deductions:[]};
+const defaultData={settings:{wage:330,start:'08:00',end:'17:00',breakStart:'13:00',breakEnd:'14:00',remindIn:true,remindNight:true,remindOut:true,manualApproval:false},employees:[{id:'EMP-1',code:'EMP-1',name:'الموظف الرئيسي',job:'موظف',department:'عام',wage:330,startDate:'',active:true}],attendance:[],shifts:[],wageHistory:[],auditLog:[],bonuses:[],deductions:[],cal:null};
 let db=load();
-function load(){try{return {...structuredClone(defaultData),...JSON.parse(localStorage.getItem('rendershift_v020')||'{}')}}catch{return structuredClone(defaultData)}}
+function load(){try{const saved=JSON.parse(localStorage.getItem('rendershift_v020')||'{}');const merged={...structuredClone(defaultData),...saved,settings:{...defaultData.settings,...(saved.settings||{})}};merged.employees=Array.isArray(saved.employees)?saved.employees:structuredClone(defaultData.employees);merged.attendance=Array.isArray(saved.attendance)?saved.attendance:[];merged.shifts=Array.isArray(saved.shifts)?saved.shifts:[];merged.wageHistory=Array.isArray(saved.wageHistory)?saved.wageHistory:[];merged.auditLog=Array.isArray(saved.auditLog)?saved.auditLog:[];merged.bonuses=Array.isArray(saved.bonuses)?saved.bonuses:[];merged.deductions=Array.isArray(saved.deductions)?saved.deductions:[];return merged}catch{return structuredClone(defaultData)}}
 function save(){localStorage.setItem('rendershift_v020',JSON.stringify(db));render()}
 function moneyRate(){return Number(db.settings.wage)/480}
 function showTab(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id));if(id==='period')renderReport()}
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showTab(t.dataset.tab)));
 function recordToday(){return db.attendance.find(x=>x.date===todayISO())}
-function punch(kind){const d=todayISO(),t=new Date().toTimeString().slice(0,5);let r=recordToday();if(kind==='in'){if(r?.in){alert('تم تسجيل الحضور بالفعل اليوم.');return}if(!r){r={date:d,in:null,out:null};db.attendance.push(r)}r.in=t}else{if(!r?.in){alert('سجل الحضور أولاً.');return}if(r.out){alert('تم تسجيل الانصراف بالفعل اليوم.');return}r.out=t}save();alert(kind==='in'?`تم تسجيل الحضور ${t}`:`تم تسجيل الانصراف ${t}`)}
+function punch(kind){const d=todayISO(),t=new Date().toTimeString().slice(0,5);let r=recordToday();if(kind==='in'){if(r?.in){alert('تم تسجيل الحضور بالفعل اليوم.');return}if(!r){r={date:d,in:null,out:null,employeeId:'EMP-1',recordType:'automatic',approvalStatus:'approved',wageSnapshot:Number(db.settings.wage),createdAt:new Date().toISOString()};db.attendance.push(r)}r.in=t;r.actualInTimestamp=new Date().toISOString();r.recordType='automatic';r.modifiedAt=new Date().toISOString()}else{if(!r?.in){alert('سجل الحضور أولاً.');return}if(r.out){alert('تم تسجيل الانصراف بالفعل اليوم.');return}r.out=t;r.actualOutTimestamp=new Date().toISOString();r.recordType='automatic';r.modifiedAt=new Date().toISOString()}db.auditLog.push({id:crypto.randomUUID(),employeeId:r.employeeId||'EMP-1',date:d,action:kind==='in'?'check-in':'check-out',time:t,timestamp:new Date().toISOString()});save();alert(kind==='in'?`تم تسجيل الحضور ${t}`:`تم تسجيل الانصراف ${t}`)}
 ['checkIn','checkIn2'].forEach(id=>$(id).onclick=()=>punch('in'));['checkOut','checkOut2'].forEach(id=>$(id).onclick=()=>punch('out'));
-function calcDay(r){const s=db.settings,rate=moneyRate(),start=parseTime(s.start),end=parseTime(s.end);let late=0,early=0,extra=0,base=0;
-if(r.in){late=Math.max(0,parseTime(r.in)-start);extra+=Math.max(0,start-parseTime(r.in))}
-if(r.out){early=Math.max(0,end-parseTime(r.out));extra+=Math.max(0,parseTime(r.out)-end)}
-// A completed attendance day starts from the full daily wage; lateness/early departure are deducted once, separately.
-if(r.in&&r.out)base=Number(s.wage);
-const deduction=(late+early)*rate;
-const shiftMinutes=db.shifts.filter(x=>x.date===r.date).reduce((a,x)=>a+x.minutes,0);
-const shiftPay=shiftMinutes*rate;
-const extraPay=extra*rate;
-return {late,early,extra,base,deduction,shiftMinutes,shiftPay,extraPay,net:base-deduction+extraPay+shiftPay};}
+function calcDay(r){
+if(!r||!r.in||!r.out)return {complete:false,late:0,earlyDeparture:0,earlyOvertime:0,eveningOvertime:0,extra:0,base:0,deduction:0,extraPay:0,net:0,rate:0,wage:0};
+const s=db.settings;
+const employee=db.employees?.find(e=>e.id===r.employeeId);
+const wageSnapshot=(r.wageSnapshot!=null?Number(r.wageSnapshot):(employee?.wage!=null?Number(employee.wage):Number(s.wage)));
+const wage=Number.isFinite(wageSnapshot)?wageSnapshot:Number(s.wage);
+const rate=wage/480;
+const start=parseTime(s.start),end=parseTime(s.end);
+const actualIn=parseTime(r.in);
+let actualOut=parseTime(r.out);
+if(actualOut<actualIn)actualOut+=1440;
+const late=Math.max(0,actualIn-start);
+const earlyOvertime=Math.max(0,start-actualIn);
+const earlyDeparture=Math.max(0,end-Math.min(actualOut,end));
+const eveningOvertime=Math.max(0,actualOut-end);
+const base=wage;
+const deduction=(late+earlyDeparture)*rate;
+const extraPay=(earlyOvertime+eveningOvertime)*rate;
+const net=base-deduction+extraPay;
+return {complete:true,late,earlyDeparture,early:earlyDeparture,earlyOvertime,eveningOvertime,extra:earlyOvertime+eveningOvertime,base,deduction,extraPay,net,rate,wage};
+}
 function range(){return {a:$('startDate').value,b:$('endDate').value}}
-function rowsForRange(){const {a,b}=range();if(!a||!b||a>b)return [];const dates=new Set([...db.attendance.map(r=>r.date),...db.shifts.map(r=>r.date)]);return [...dates].filter(d=>d>=a&&d<=b).sort().map(date=>db.attendance.find(r=>r.date===date)||{date,in:null,out:null})}
-function renderReport(){const rs=rowsForRange(),body=$('reportRows');body.innerHTML='';let base=0,extra=0,deduct=0,net=0;rs.forEach(r=>{const c=calcDay(r);base+=c.base;extra+=c.extraPay+c.shiftPay;deduct+=c.deduction;net+=c.net;const tr=document.createElement('tr');[r.date,r.in||'—',r.out||'—',c.late+' د',c.extra+' د',c.shiftMinutes+' د',fmt(c.net)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});body.appendChild(tr)});$('noRows').style.display=rs.length?'none':'block';$('baseTotal').textContent=fmt(base)+' ج.م';$('extraTotal').textContent=fmt(extra)+' ج.م';$('deductTotal').textContent=fmt(deduct)+' ج.م';$('netTotal').textContent=fmt(net)+' ج.م';$('total').textContent=fmt(net)+' ج.م'}
+function rowsForRange(){const {a,b}=range();if(!a||!b||a>b)return [];return db.attendance.filter(r=>r.date>=a&&r.date<=b).slice().sort((x,y)=>x.date.localeCompare(y.date))}
+function renderReport(){const rs=rowsForRange(),body=$('reportRows');body.innerHTML='';let base=0,extra=0,deduct=0,net=0;rs.forEach(r=>{const c=calcDay(r);base+=c.base;extra+=c.extraPay;deduct+=c.deduction;net+=c.net;const tr=document.createElement('tr');[r.date,r.in||'—',r.out||'—',c.late+' د',c.eveningOvertime+' د',c.earlyOvertime+' د',fmt(c.net)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});body.appendChild(tr)});$('noRows').style.display=rs.length?'none':'block';$('baseTotal').textContent=fmt(base)+' ج.م';$('extraTotal').textContent=fmt(extra)+' ج.م';$('deductTotal').textContent=fmt(deduct)+' ج.م';$('netTotal').textContent=fmt(net)+' ج.م';$('total').textContent=fmt(net)+' ج.م'}
 $('applyRange').onclick=renderReport;
 $('currentCycle').onclick=()=>{const end=new Date(),start=new Date();start.setDate(start.getDate()-13);$('startDate').value=start.toISOString().slice(0,10);$('endDate').value=end.toISOString().slice(0,10);syncRange('per')};
-$('exportCsv').onclick=()=>{const rs=rowsForRange();let lines=[['التاريخ','الحضور','الانصراف','التأخير بالدقائق','سهرة/إضافي تلقائي بالدقائق','سهرة يدوية بالدقائق','الصافي بالجنيه']];rs.forEach(r=>{let c=calcDay(r);lines.push([r.date,r.in||'',r.out||'',c.late,c.extra,c.shiftMinutes,c.net.toFixed(2)])});const csv='\ufeff'+lines.map(a=>a.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');download('RenderShift-report.csv',new Blob([csv],{type:'text/csv;charset=utf-8'}))};
+$('exportCsv').onclick=()=>{const rs=rowsForRange();let lines=[['التاريخ','الحضور','الانصراف','التأخير بالدقائق','الإضافي المسائي بالدقائق','الإضافي المبكر بالدقائق','خصم الانصراف المبكر بالدقائق','الصافي بالجنيه','نوع السجل','حالة الاعتماد']];rs.forEach(r=>{let c=calcDay(r);lines.push([r.date,r.in||'',r.out||'',c.late,c.eveningOvertime,c.earlyOvertime,c.earlyDeparture,c.net.toFixed(2),r.recordType==='manual'?'تاريخي/يدوي':'تلقائي',r.approvalStatus||'approved'])});const csv='\ufeff'+lines.map(a=>a.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');download('RenderShift-report.csv',new Blob([csv],{type:'text/csv;charset=utf-8'}))};
 function download(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
-$('saveShift').onclick=()=>{const date=$('shiftDate').value,start=$('shiftStart').value,end=$('shiftEnd').value;if(!date||!start||!end){alert('أكمل تاريخ وبداية ونهاية السهرة.');return}const mins=minutesBetween(start,end);db.shifts.push({id:crypto.randomUUID(),date,start,end,minutes:mins,note:$('shiftNote').value});$('shiftNote').value='';save();alert(`تم حفظ السهرة: ${mins} دقيقة`)};
-function renderShifts(){$('shiftList').innerHTML='';if(!db.shifts.length){$('shiftList').textContent='لا توجد سهرات مسجلة.';return}db.shifts.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(s=>{const div=document.createElement('div');div.className='switchline';const span=document.createElement('span');span.textContent=`${s.date} · ${s.start} – ${s.end} · ${s.minutes} دقيقة · ${fmt(s.minutes*moneyRate())} ج.م`;const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>{if(confirm('حذف السهرة؟')){db.shifts=db.shifts.filter(x=>x.id!==s.id);save()}};div.append(span,del);$('shiftList').append(div)})}
 
 const fmtMin=m=>{const h=Math.floor(m/60),x=m%60;return h?(x?`${h} س و${x} د`:`${h} س`):`${x} د`};
 const isoOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -214,44 +228,45 @@ function openDay(date){const r=db.attendance.find(x=>x.date===date);$('dayDate')
 $('addPast').onclick=()=>{const t=todayISO();const first=calDays().find(d=>d<=t&&!isFriday(d)&&!db.attendance.some(r=>r.date===d&&r.in&&r.out));openDay(first||t)};
 $('saveDay').onclick=()=>{const date=$('dayDate').value,tin=$('dayIn').value,tout=$('dayOut').value;
 if(!date||!tin||!tout){alert('أكمل التاريخ ووقت الحضور والانصراف.');return}
-if(parseTime(tout)<=parseTime(tin)){alert('وقت الانصراف لازم يكون بعد وقت الحضور.');return}
 let r=db.attendance.find(x=>x.date===date);if(r&&r.in&&r.out&&!confirm('هذا اليوم مسجل بالفعل. هل تريد استبداله؟'))return;
-if(!r){r={date,in:null,out:null};db.attendance.push(r)}r.in=tin;r.out=tout;
-db.shifts=db.shifts.filter(x=>!(x.date===date&&x.src==='day'));
+if(parseTime(tout)<=parseTime(tin)&&!confirm('وقت الانصراف أقل من وقت الحضور. هل يعني ذلك أن الانصراف في اليوم التالي؟'))return;
+if(!r){r={date,in:null,out:null,employeeId:'EMP-1',recordType:'manual',approvalStatus:'approved',wageSnapshot:Number(db.settings.wage),createdAt:new Date().toISOString()};db.attendance.push(r)}
+r.in=tin;r.out=tout;r.recordType='manual';r.manual=true;r.modifiedAt=new Date().toISOString();r.actualInTimestamp=date+'T'+tin+':00';
+{const inMinutes=parseTime(tin),outMinutes=parseTime(tout);let outDate=new Date(date+'T12:00:00');if(outMinutes<inMinutes)outDate.setDate(outDate.getDate()+1);r.actualOutTimestamp=isoOf(outDate)+'T'+tout+':00'}
+r.workDate=date;r.approvalStatus=r.approvalStatus||'approved';r.wageSnapshot=r.wageSnapshot||Number(db.settings.wage);
+db.auditLog.push({id:crypto.randomUUID(),employeeId:r.employeeId||'EMP-1',date,action:'manual-attendance-save',from:r.in,before:null,after:{in:tin,out:tout},timestamp:new Date().toISOString()});
 let msg=`تم حفظ ${date}: ${tin} – ${tout}`;
 {const c=calcDay(r);if(c.extra>0)msg+=` · سهرة/إضافي ${fmtMin(c.extra)}`}
 $('dayFormTitle').textContent='إضافة / تعديل يوم';save();alert(msg)};
 $('fillMissing').onclick=()=>{const t=todayISO();const miss=calDays().filter(d=>d<=t&&!isFriday(d)&&!db.attendance.some(r=>r.date===d&&r.in&&r.out));if(!miss.length){alert('مفيش أيام فاضية في المدة.');return}
 if(!confirm(`هيتم تسجيل ${miss.length} يوم بالدوام الكامل (${db.settings.start} – ${db.settings.end}). تقدر تعدل أي يوم بعدها. متابعة؟`))return;
-miss.forEach(d=>{let r=db.attendance.find(x=>x.date===d);if(!r){r={date:d,in:null,out:null};db.attendance.push(r)}r.in=db.settings.start;r.out=db.settings.end});save()};
+miss.forEach(d=>{let r=db.attendance.find(x=>x.date===d);if(!r){r={date:d,in:null,out:null,employeeId:'EMP-1',recordType:'automatic',approvalStatus:'approved',wageSnapshot:Number(db.settings.wage),createdAt:new Date().toISOString()};db.attendance.push(r)}r.in=db.settings.start;r.out=db.settings.end;r.recordType='manual';r.manual=true;r.modifiedAt=new Date().toISOString();r.wageSnapshot=r.wageSnapshot||Number(db.settings.wage)});save()};
 function renderDays(){const body=$('dayRows');body.innerHTML='';const days=calDays(),t=todayISO();let counted=0,missing=0;
-days.forEach(d=>{const r=db.attendance.find(x=>x.date===d),full=!!(r&&r.in&&r.out),sh=db.shifts.filter(x=>x.date===d).reduce((s,x)=>s+x.minutes,0);
+days.forEach(d=>{const r=db.attendance.find(x=>x.date===d),full=!!(r&&r.in&&r.out);
 let st,cls;if(full){st='محسوب';cls='success';counted++}else if(r&&r.in){st='ناقص (بدون انصراف)';cls='dangerText';missing++}else if(d>t){st='قادم';cls='muted'}else if(isFriday(d)){st='جمعة';cls='muted'}else{st='غير مسجل';cls='dangerText';missing++}
 const row=document.createElement('div');row.className='dayrow';
 const info=document.createElement('div');info.className='dayinfo';
 const l1=document.createElement('div');l1.className='dayline1';const nm=document.createElement('b');nm.textContent=dayName(d);const chip=document.createElement('span');chip.className=cls;chip.style.cssText='font-weight:700;font-size:13px';chip.textContent=st;l1.append(nm,chip);
-const l2=document.createElement('div');l2.className='muted';{const c=full?calcDay(r):null;l2.textContent=r?.in?`\u2066${r.in} – ${r.out||'—'}\u2069`+(c&&c.extra?` · سهرة/إضافي ${fmtMin(c.extra)}`:'')+(sh?` · سهرة يدوية ${fmtMin(sh)}`:''):(sh?`سهرة يدوية ${fmtMin(sh)}`:'—')}
+const l2=document.createElement('div');l2.className='muted';{const c=full?calcDay(r):null;l2.textContent=r?.in?`\u2066${r.in} – ${r.out||'—'}\u2069`+(c&&c.extra?` · سهرة/إضافي ${fmtMin(c.extra)}`:'')+(r.manual?' · إدخال تاريخي':''):'—'}
 info.append(l1,l2);
 const acts=document.createElement('div');acts.className='actions';acts.style.margin='0';
 const ed=document.createElement('button');ed.className='secondary';ed.textContent=r?'تعديل':'تسجيل';ed.style.padding='9px 14px';ed.onclick=()=>openDay(d);acts.appendChild(ed);
-if(r){const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.style.padding='9px 14px';del.onclick=()=>{if(confirm('حذف تسجيل يوم '+d+'؟')){db.attendance=db.attendance.filter(x=>x.date!==d);db.shifts=db.shifts.filter(x=>!(x.date===d&&x.src==='day'));save()}};acts.appendChild(del)}
+if(r){const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.style.padding='9px 14px';del.onclick=()=>{if(confirm('حذف تسجيل يوم '+d+'؟')){db.attendance=db.attendance.filter(x=>x.date!==d);db.auditLog.push({id:crypto.randomUUID(),employeeId:r.employeeId||'EMP-1',date:d,action:'attendance-delete',timestamp:new Date().toISOString()});save()}};acts.appendChild(del)}
 row.append(info,acts);body.appendChild(row)});
 const sum=$('daySummary');sum.innerHTML='';[['أيام محسوبة',counted,'success'],['أيام غير مسجلة',missing,'dangerText'],['إجمالي أيام المدة',days.length,'']].forEach(([l,v,c])=>{const p=document.createElement('span');p.className='pill';p.textContent=`${l}: ${v}`;sum.appendChild(p)});
 if(!days.length){body.innerHTML='<div class="empty">حدد بداية ونهاية المدة.</div>'}}
 function dayPreview(){const p=$('dayPreview'),tin=$('dayIn').value,tout=$('dayOut').value,date=$('dayDate').value;
 if(!tin||!tout){p.textContent='أدخل وقت الحضور والانصراف علشان يظهر الحساب.';return}
-if(parseTime(tout)<=parseTime(tin)){p.textContent='وقت الانصراف لازم يكون بعد وقت الحضور.';return}
 const c=calcDay({date,in:tin,out:tout});const parts=[];
 parts.push(c.extra?`سهرة/إضافي تلقائي: ${fmtMin(c.extra)} = ${fmt(c.extraPay)} ج.م`:'مفيش وقت إضافي في اليوم ده');
 if(c.late)parts.push(`تأخير ${fmtMin(c.late)}`);if(c.early)parts.push(`انصراف مبكر ${fmtMin(c.early)}`);
-if(c.shiftMinutes)parts.push(`سهرة يدوية ${fmtMin(c.shiftMinutes)}`);
 parts.push(`صافي اليوم: ${fmt(c.net)} ج.م`);p.textContent=parts.join(' · ')}
 ['dayDate','dayIn','dayOut'].forEach(i=>$(i).addEventListener('input',dayPreview));
 function syncRange(from){const a=$(from==='cal'?'calStart':'startDate').value,b=$(from==='cal'?'calEnd':'endDate').value;$('calStart').value=a;$('calEnd').value=b;$('startDate').value=a;$('endDate').value=b;db.cal={start:a,end:b};save()}
 ['calStart','calEnd'].forEach(i=>$(i).onchange=()=>syncRange('cal'));['startDate','endDate'].forEach(i=>$(i).onchange=()=>syncRange('per'));
-function render(){const r=recordToday();$('status').textContent=r?.out?'انتهى الدوام':r?.in?'تم تسجيل الحضور':'لم يتم تسجيل الحضور';$('attendanceInfo').textContent=r?`الحضور: ${r.in||'—'} · الانصراف: ${r.out||'—'}`:'سجل دخولك لبدء اليوم';$('dayRecord').textContent=r?`الحضور: ${r.in||'—'} | الانصراف: ${r.out||'—'}`:'لا توجد بصمات مسجلة اليوم.';renderShifts();renderDays();renderReport()}
+function render(){const r=recordToday();$('status').textContent=r?.out?'انتهى الدوام':r?.in?'تم تسجيل الحضور':'لم يتم تسجيل الحضور';$('attendanceInfo').textContent=r?`الحضور: ${r.in||'—'} · الانصراف: ${r.out||'—'}`:'سجل دخولك لبدء اليوم';$('dayRecord').textContent=r?`الحضور: ${r.in||'—'} | الانصراف: ${r.out||'—'}`:'لا توجد بصمات مسجلة اليوم.';renderDays();renderReport();renderEmployees()}
 function tick(){$('clock').textContent=new Date().toLocaleTimeString('en-US-u-nu-latn',{hour12:false});$('today').textContent=new Date().toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}
-function saveSettings(){db.settings={wage:Number($('dailyWage').value),start:$('workStart').value,end:$('workEnd').value,breakStart:$('breakStart').value,breakEnd:$('breakEnd').value,remindIn:$('remindIn').checked,remindNight:$('remindNight').checked,remindOut:$('remindOut').checked};save();alert('تم حفظ الإعدادات.')}
+function saveSettings(){const previousWage=db.settings.wage;db.settings={...db.settings,wage:Number($('dailyWage').value),start:$('workStart').value,end:$('workEnd').value,breakStart:$('breakStart').value,breakEnd:$('breakEnd').value,remindIn:$('remindIn').checked,remindNight:$('remindNight').checked,remindOut:$('remindOut').checked};if(previousWage!==db.settings.wage){db.wageHistory.push({employeeId:'*',oldWage:previousWage,newWage:db.settings.wage,effectiveAt:new Date().toISOString()});db.auditLog.push({id:crypto.randomUUID(),employeeId:'*',action:'wage-change',timestamp:new Date().toISOString()})}save();alert('تم حفظ الإعدادات.')}
 $('saveSettings').onclick=saveSettings;
 function fillSettings(){const s=db.settings;$('dailyWage').value=s.wage;$('workStart').value=s.start;$('workEnd').value=s.end;$('breakStart').value=s.breakStart;$('breakEnd').value=s.breakEnd;$('remindIn').checked=s.remindIn;$('remindNight').checked=s.remindNight;$('remindOut').checked=s.remindOut}
 async function notify(title,body){if(!('Notification'in window)){alert('المتصفح لا يدعم الإشعارات.');return}if(Notification.permission==='granted'){new Notification(title,{body,icon:'icon-192.png'})}else if(Notification.permission!=='denied'){const p=await Notification.requestPermission();if(p==='granted')new Notification(title,{body,icon:'icon-192.png'})}}
@@ -262,11 +277,24 @@ function checkReminders(){const now=new Date(),date=todayISO(),day=now.getDay(),
 if(day===5)return;
 const reminders=[{key:'in',at:parseTime(s.start)-5,on:s.remindIn,title:'تذكير الحضور',body:'متبقي 5 دقائق على موعد الحضور.'},{key:'night',at:parseTime(s.end)-30,on:s.remindNight,title:'تذكير السهرة',body:'متبقي نصف ساعة على موعد الانصراف. هل لديك سهرة؟'},{key:'out',at:parseTime(s.end)-5,on:s.remindOut,title:'تذكير الانصراف',body:'متبقي 5 دقائق على موعد الانصراف.'}];
 reminders.forEach(x=>{const k=date+'-'+x.key;if(x.on&&mins===x.at&&!sent[k]){sent[k]=true;notify(x.title,x.body)}})}
-$('backup').onclick=()=>download('RenderShift-backup.json',new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));
-$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.settings||!Array.isArray(d.attendance)||!Array.isArray(d.shifts))throw 0;db=d;save();fillSettings();alert('تمت استعادة النسخة الاحتياطية.')}catch{alert('ملف النسخة الاحتياطية غير صالح.')}};
+$('backup').onclick=()=>download('RenderShift-backup.json',new Blob([JSON.stringify({format:'rendershift-backup',version:1,exportedAt:new Date().toISOString(),data:db},null,2)],{type:'application/json'}));
+$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const raw=JSON.parse(await f.text());const d=raw.format==='rendershift-backup'?raw.data:raw;if(!d.settings||!Array.isArray(d.attendance)||!Array.isArray(d.employees||[])||!Array.isArray(d.shifts))throw 0;db={...structuredClone(defaultData),...d,settings:{...defaultData.settings,...d.settings},auditLog:Array.isArray(d.auditLog)?d.auditLog:[],wageHistory:Array.isArray(d.wageHistory)?d.wageHistory:[]};save();fillSettings();alert('تمت استعادة النسخة الاحتياطية.')}catch{alert('ملف النسخة الاحتياطية غير صالح أو غير متوافق.')}};
 $('clearData').onclick=()=>{if(confirm('هل أنت متأكد من مسح جميع سجلات التطبيق؟ لا يمكن التراجع.')){db=structuredClone(defaultData);save();fillSettings()}};
-$('shiftDate').value=todayISO();$('startDate').value=(()=>{let d=new Date();d.setDate(d.getDate()-13);return d.toISOString().slice(0,10)})();$('endDate').value=todayISO();
-if(db.cal&&db.cal.start&&db.cal.end){$('startDate').value=db.cal.start;$('endDate').value=db.cal.end}$('calStart').value=$('startDate').value;$('calEnd').value=$('endDate').value;$('dayDate').value=todayISO();$('dayIn').value=db.settings.start;$('dayOut').value=db.settings.end;fillSettings();dayPreview();tick();setInterval(tick,1000);setInterval(checkReminders,15000);render();
+let editingEmployeeId=null;
+function resetEmployeeForm(){editingEmployeeId=null;$('employeeName').value='';$('employeeCode').value='';$('employeeJob').value='';$('employeeDepartment').value='';$('employeeWage').value=db.settings.wage;$('employeeStart').value=todayISO()}
+$('resetEmployee').onclick=resetEmployeeForm;
+$('saveEmployee').onclick=()=>{const name=$('employeeName').value.trim(),code=$('employeeCode').value.trim(),job=$('employeeJob').value.trim(),department=$('employeeDepartment').value.trim(),wage=Number($('employeeWage').value);
+if(!name||!code||!job||!department||!Number.isFinite(wage)||wage<=0){alert('أكمل بيانات الموظف وأدخل أجراً صحيحاً.');return}
+let employee=db.employees.find(e=>e.id===editingEmployeeId);const previousWage=employee?.wage;let isNew=!employee;
+if(isNew){employee={id:'EMP-'+crypto.randomUUID().slice(0,8),code,name,job,department,wage,startDate:$('employeeStart').value||todayISO(),active:true};db.employees.push(employee)}else{Object.assign(employee,{code,name,job,department,wage,startDate:$('employeeStart').value||employee.startDate})}
+if(previousWage!==undefined&&previousWage!==wage)db.wageHistory.push({employeeId:employee.id,oldWage:previousWage,newWage:wage,effectiveAt:new Date().toISOString()});
+db.auditLog.push({id:crypto.randomUUID(),employeeId:employee.id,action:isNew?'employee-create':'employee-save',timestamp:new Date().toISOString()});save();resetEmployeeForm();alert('تم حفظ بيانات الموظف.')};
+function renderEmployees(){const body=$('employeeRows');body.innerHTML='';$('noEmployees').style.display=db.employees.length?'none':'block';db.employees.forEach(employee=>{const tr=document.createElement('tr');[employee.name,employee.code,employee.department,employee.job,fmt(employee.wage)+' ج.م',employee.active?'نشط':'غير نشط'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
+const td=document.createElement('td'),edit=document.createElement('button'),toggle=document.createElement('button');edit.className='secondary';edit.textContent='تعديل';edit.style.padding='8px 10px';edit.onclick=()=>{editingEmployeeId=employee.id;$('employeeName').value=employee.name;$('employeeCode').value=employee.code;$('employeeJob').value=employee.job;$('employeeDepartment').value=employee.department;$('employeeWage').value=employee.wage;$('employeeStart').value=employee.startDate||'';$('employeeName').focus()};
+toggle.className='danger';toggle.textContent=employee.active?'إلغاء التفعيل':'تفعيل';toggle.style.padding='8px 10px';toggle.onclick=()=>{employee.active=!employee.active;db.auditLog.push({id:crypto.randomUUID(),employeeId:employee.id,action:employee.active?'employee-activate':'employee-deactivate',timestamp:new Date().toISOString()});save()};
+td.append(edit,toggle);tr.appendChild(td);body.appendChild(tr)})}
+$('startDate').value=(()=>{let d=new Date();d.setDate(d.getDate()-13);return d.toISOString().slice(0,10)})();$('endDate').value=todayISO();
+if(db.cal&&db.cal.start&&db.cal.end){$('startDate').value=db.cal.start;$('endDate').value=db.cal.end}$('calStart').value=$('startDate').value;$('calEnd').value=$('endDate').value;$('dayDate').value=todayISO();$('dayIn').value=db.settings.start;$('dayOut').value=db.settings.end;fillSettings();resetEmployeeForm();dayPreview();tick();setInterval(tick,1000);setInterval(checkReminders,15000);render();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body></html>
