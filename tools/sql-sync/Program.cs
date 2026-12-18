@@ -123,10 +123,12 @@ public sealed class SyncWorker : BackgroundService
     private async Task<bool> RunOnceAsync(CancellationToken stoppingToken)
     {
         var sqlConnection = _config.GetConnectionString("SqlServer")
+            ?? Environment.GetEnvironmentVariable("ConnectionStrings__SqlServer", EnvironmentVariableTarget.User)
             ?? Environment.GetEnvironmentVariable("ConnectionStrings__SqlServer");
         var supabaseUrl = _config["Sync:SupabaseUrl"]
             ?? "https://ggodqaqjklemjkckvwad.supabase.co";
         var serviceRoleKey = _config["Sync:SupabaseServiceRoleKey"]
+            ?? Environment.GetEnvironmentVariable("Sync__SupabaseServiceRoleKey", EnvironmentVariableTarget.User)
             ?? Environment.GetEnvironmentVariable("Sync__SupabaseServiceRoleKey");
 
         _logger.LogInformation(
