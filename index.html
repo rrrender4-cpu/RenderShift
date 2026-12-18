@@ -110,6 +110,11 @@ header{padding-bottom:50px}
 <div class="card"><h2>تسجيل الانصراف</h2><div class="muted">يسجل وقت الانصراف الفعلي بالدقيقة.</div><button id="checkOut2" class="secondary" style="margin-top:12px">تسجيل الانصراف الآن</button></div>
 </div>
 <div class="card" style="margin-top:12px"><h2>سجل اليوم</h2><div id="dayRecord" class="muted">لا توجد بصمات مسجلة اليوم.</div></div>
+<div class="card" style="margin-top:12px"><h2>إضافة يوم يدويًا</h2><div class="muted">لتسجيل أيام فاتت (مثلاً بداية المدة قبل ما تفتح التطبيق). لو اليوم مسجل بالفعل هيتم استبداله.</div>
+<label for="manDate">التاريخ</label><input type="date" id="manDate" lang="en">
+<div class="row"><div><label for="manIn">وقت الحضور</label><input type="time" id="manIn" lang="en"></div><div><label for="manOut">وقت الانصراف</label><input type="time" id="manOut" lang="en"></div></div>
+<div class="actions"><button id="saveManual">حفظ اليوم</button></div></div>
+<div class="card" style="margin-top:12px"><h2>الأيام المسجلة</h2><div id="attList" class="muted">لا توجد أيام مسجلة.</div></div>
 </section>
 
 <section id="period" class="panel">
@@ -153,7 +158,7 @@ header{padding-bottom:50px}
 </div>
 <div class="card" style="margin-top:12px"><h2>البيانات والنسخ الاحتياطي</h2><div class="actions"><button id="backup" class="secondary">تصدير نسخة احتياطية</button><label class="btn" style="display:inline-block;margin:0;background:#edf2fa;color:#142544">استعادة نسخة<input type="file" id="restoreFile" accept="application/json" style="display:none"></label><button id="clearData" class="danger">مسح كل البيانات</button></div></div>
 </section>
-<footer>RenderShift v0.2.2 · تُحفظ البيانات محليًا على هذا الجهاز</footer>
+<footer>RenderShift v0.2.3 · تُحفظ البيانات محليًا على هذا الجهاز</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -190,7 +195,10 @@ $('exportCsv').onclick=()=>{const rs=rowsForRange();let lines=[['التاريخ'
 function download(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 $('saveShift').onclick=()=>{const date=$('shiftDate').value,start=$('shiftStart').value,end=$('shiftEnd').value;if(!date||!start||!end){alert('أكمل تاريخ وبداية ونهاية السهرة.');return}const mins=minutesBetween(start,end);db.shifts.push({id:crypto.randomUUID(),date,start,end,minutes:mins,note:$('shiftNote').value});$('shiftNote').value='';save();alert(`تم حفظ السهرة: ${mins} دقيقة`)};
 function renderShifts(){$('shiftList').innerHTML='';if(!db.shifts.length){$('shiftList').textContent='لا توجد سهرات مسجلة.';return}db.shifts.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(s=>{const div=document.createElement('div');div.className='switchline';const span=document.createElement('span');span.textContent=`${s.date} · ${s.start} – ${s.end} · ${s.minutes} دقيقة · ${fmt(s.minutes*moneyRate())} ج.م`;const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>{if(confirm('حذف السهرة؟')){db.shifts=db.shifts.filter(x=>x.id!==s.id);save()}};div.append(span,del);$('shiftList').append(div)})}
-function render(){const r=recordToday();$('status').textContent=r?.out?'انتهى الدوام':r?.in?'تم تسجيل الحضور':'لم يتم تسجيل الحضور';$('attendanceInfo').textContent=r?`الحضور: ${r.in||'—'} · الانصراف: ${r.out||'—'}`:'سجل دخولك لبدء اليوم';$('dayRecord').textContent=r?`الحضور: ${r.in||'—'} | الانصراف: ${r.out||'—'}`:'لا توجد بصمات مسجلة اليوم.';renderShifts();renderReport()}
+
+$('saveManual').onclick=()=>{const date=$('manDate').value,tin=$('manIn').value,tout=$('manOut').value;if(!date||!tin||!tout){alert('أكمل التاريخ ووقت الحضور والانصراف.');return}if(parseTime(tout)<=parseTime(tin)){alert('وقت الانصراف لازم يكون بعد وقت الحضور.');return}let r=db.attendance.find(x=>x.date===date);if(r&&!confirm('هذا اليوم مسجل بالفعل. هل تريد استبداله؟'))return;if(!r){r={date,in:null,out:null};db.attendance.push(r)}r.in=tin;r.out=tout;save();alert(`تم حفظ يوم ${date}: ${tin} – ${tout}`)};
+function renderAttList(){const box=$('attList');box.innerHTML='';if(!db.attendance.length){box.textContent='لا توجد أيام مسجلة.';return}db.attendance.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,60).forEach(r=>{const div=document.createElement('div');div.className='switchline';const span=document.createElement('span');span.textContent=`${r.date} · \u2066${r.in||'—'} – ${r.out||'—'}\u2069`;const box2=document.createElement('div');box2.className='actions';box2.style.margin='0';const ed=document.createElement('button');ed.className='secondary';ed.textContent='تعديل';ed.onclick=()=>{$('manDate').value=r.date;$('manIn').value=r.in||db.settings.start;$('manOut').value=r.out||db.settings.end;$('manDate').scrollIntoView({behavior:'smooth',block:'center'})};const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>{if(confirm('حذف تسجيل يوم '+r.date+'؟')){db.attendance=db.attendance.filter(x=>x.date!==r.date);save()}};box2.append(ed,del);div.append(span,box2);box.append(div)})}
+function render(){const r=recordToday();$('status').textContent=r?.out?'انتهى الدوام':r?.in?'تم تسجيل الحضور':'لم يتم تسجيل الحضور';$('attendanceInfo').textContent=r?`الحضور: ${r.in||'—'} · الانصراف: ${r.out||'—'}`:'سجل دخولك لبدء اليوم';$('dayRecord').textContent=r?`الحضور: ${r.in||'—'} | الانصراف: ${r.out||'—'}`:'لا توجد بصمات مسجلة اليوم.';renderShifts();renderAttList();renderReport()}
 function tick(){$('clock').textContent=new Date().toLocaleTimeString('en-US-u-nu-latn',{hour12:false});$('today').textContent=new Date().toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}
 function saveSettings(){db.settings={wage:Number($('dailyWage').value),start:$('workStart').value,end:$('workEnd').value,breakStart:$('breakStart').value,breakEnd:$('breakEnd').value,remindIn:$('remindIn').checked,remindNight:$('remindNight').checked,remindOut:$('remindOut').checked};save();alert('تم حفظ الإعدادات.')}
 $('saveSettings').onclick=saveSettings;
@@ -207,7 +215,7 @@ $('backup').onclick=()=>download('RenderShift-backup.json',new Blob([JSON.string
 $('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.settings||!Array.isArray(d.attendance)||!Array.isArray(d.shifts))throw 0;db=d;save();fillSettings();alert('تمت استعادة النسخة الاحتياطية.')}catch{alert('ملف النسخة الاحتياطية غير صالح.')}};
 $('clearData').onclick=()=>{if(confirm('هل أنت متأكد من مسح جميع سجلات التطبيق؟ لا يمكن التراجع.')){db=structuredClone(defaultData);save();fillSettings()}};
 $('shiftDate').value=todayISO();$('startDate').value=(()=>{let d=new Date();d.setDate(d.getDate()-13);return d.toISOString().slice(0,10)})();$('endDate').value=todayISO();
-fillSettings();tick();setInterval(tick,1000);setInterval(checkReminders,15000);render();
+fillSettings();$('manDate').value=todayISO();$('manIn').value=db.settings.start;$('manOut').value=db.settings.end;tick();setInterval(tick,1000);setInterval(checkReminders,15000);render();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body></html>
