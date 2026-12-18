@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.workers.rrrender4.lingering_sound_14fe.twa",
+      "sha256_cert_fingerprints": [
+        "DE:48:37:42:77:EB:85:70:FD:2C:C1:41:8E:E2:EF:61:E0:7E:7E:44:EC:8F:53:86:F9:43:05:4B:A9:E6:46:9E"
+      ]
+    }
+  }
+]
