@@ -72,6 +72,10 @@ input[type='date'],input[type='time'],#dailyWage{direction:ltr;text-align:left;f
 .big,td,strong,.stat{font-variant-numeric:lining-nums}
 .dayrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .dayrow:last-child{border-bottom:0}.dayinfo{min-width:0;flex:1}.dayline1{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(20,37,68,.45);display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .2s ease}
+.modal .box{background:#fff;border-radius:20px;padding:22px;max-width:420px;width:100%;box-shadow:0 20px 50px -15px rgba(20,37,68,.5)}
+.modal .box p{margin:0 0 6px;font-size:16px;font-weight:700;line-height:1.7;color:var(--navy)}
+.toast{position:fixed;z-index:101;right:16px;left:16px;bottom:96px;margin:auto;max-width:420px;background:var(--navy);color:#fff;padding:13px 16px;border-radius:14px;font-weight:600;font-size:14px;line-height:1.6;text-align:center;box-shadow:0 12px 30px -10px rgba(20,37,68,.6);animation:fade .2s ease}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
 @media(max-width:650px){
 .grid{grid-template-columns:1fr}.row{grid-template-columns:1fr}.big{font-size:25px}.hero .big{font-size:32px}
@@ -173,10 +177,13 @@ header{padding-bottom:50px}
 </div>
 <div class="card" style="margin-top:12px"><h2>البيانات والنسخ الاحتياطي</h2><div class="actions"><button id="backup" class="secondary">تصدير نسخة احتياطية</button><label class="btn" style="display:inline-block;margin:0;background:#edf2fa;color:#142544">استعادة نسخة<input type="file" id="restoreFile" accept="application/json" style="display:none"></label><button id="clearData" class="danger">مسح كل البيانات</button></div></div>
 </section>
-<footer>RenderShift v0.6.0</footer>
+<footer>RenderShift v0.6.1</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
+function toast(msg){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=String(msg);document.body.appendChild(t);setTimeout(()=>t.remove(),3800)}
+window.alert=msg=>toast(msg);
+function askConfirm(msg){return new Promise(resolve=>{const m=document.createElement('div');m.className='modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');const box=document.createElement('div');box.className='box';const p=document.createElement('p');p.textContent=String(msg);const acts=document.createElement('div');acts.className='actions';const ok=document.createElement('button');ok.textContent='تأكيد';const no=document.createElement('button');no.className='secondary';no.textContent='إلغاء';const done=v=>{m.remove();resolve(v)};ok.onclick=()=>done(true);no.onclick=()=>done(false);m.onclick=e=>{if(e.target===m)done(false)};acts.append(ok,no);box.append(p,acts);m.appendChild(box);document.body.appendChild(m);ok.focus()})}
 const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const parseTime=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
 const fmt=n=>Number(n||0).toLocaleString('en-US-u-nu-latn',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -229,10 +236,10 @@ const isFriday=iso=>new Date(iso+'T12:00:00').getDay()===5;
 function calDays(){const a=$('calStart').value,b=$('calEnd').value;if(!a||!b||a>b)return [];const out=[];const d=new Date(a+'T12:00:00');for(let i=0;i<93&&isoOf(d)<=b;i++){out.push(isoOf(d));d.setDate(d.getDate()+1)}return out}
 function openDay(date){const r=db.attendance.find(x=>x.date===date);$('dayDate').value=date;$('dayIn').value=r?.in||db.settings.start;$('dayOut').value=r?.out||db.settings.end;$('dayWage').value=r?.wageSnapshot!=null?r.wageSnapshot:db.settings.wage;$('dayFormTitle').textContent=(r?'تعديل يوم ':'إضافة يوم ')+dayName(date);dayPreview();$('dayForm').scrollIntoView({behavior:'smooth',block:'start'})}
 $('addPast').onclick=()=>{const t=todayISO();const first=calDays().find(d=>d<=t&&!isFriday(d)&&!db.attendance.some(r=>r.date===d&&r.in&&r.out));openDay(first||t)};
-$('saveDay').onclick=()=>{const date=$('dayDate').value,tin=$('dayIn').value,tout=$('dayOut').value;
+$('saveDay').onclick=async()=>{const date=$('dayDate').value,tin=$('dayIn').value,tout=$('dayOut').value;
 if(!date||!tin||!tout){alert('أكمل التاريخ ووقت الحضور والانصراف.');return}
-let r=db.attendance.find(x=>x.date===date);if(r&&r.in&&r.out&&!confirm('هذا اليوم مسجل بالفعل. هل تريد استبداله؟'))return;
-if(parseTime(tout)<=parseTime(tin)&&!confirm('وقت الانصراف أقل من وقت الحضور. هل يعني ذلك أن الانصراف في اليوم التالي؟'))return;
+let r=db.attendance.find(x=>x.date===date);if(r&&r.in&&r.out&&!(await askConfirm('هذا اليوم مسجل بالفعل. هل تريد استبداله؟')))return;
+if(parseTime(tout)<=parseTime(tin)&&!(await askConfirm('وقت الانصراف أقل من وقت الحضور. هل يعني ذلك أن الانصراف في اليوم التالي؟')))return;
 if(!r){r={date,in:null,out:null,employeeId:'EMP-1',recordType:'manual',approvalStatus:'approved',wageSnapshot:Number(db.settings.wage),createdAt:new Date().toISOString()};db.attendance.push(r)}
 r.in=tin;r.out=tout;r.recordType='manual';r.manual=true;r.modifiedAt=new Date().toISOString();r.actualInTimestamp=date+'T'+tin+':00';
 {const inMinutes=parseTime(tin),outMinutes=parseTime(tout);let outDate=new Date(date+'T12:00:00');if(outMinutes<inMinutes)outDate.setDate(outDate.getDate()+1);r.actualOutTimestamp=isoOf(outDate)+'T'+tout+':00'}
@@ -241,8 +248,8 @@ db.auditLog.push({id:crypto.randomUUID(),employeeId:r.employeeId||'EMP-1',date,a
 let msg=`تم حفظ ${date}: ${tin} – ${tout}`;
 {const c=calcDay(r);if(c.extra>0)msg+=` · سهرة/إضافي ${fmtMin(c.extra)}`}
 $('dayFormTitle').textContent='إضافة / تعديل يوم';save();alert(msg)};
-$('fillMissing').onclick=()=>{const t=todayISO();const miss=calDays().filter(d=>d<=t&&!isFriday(d)&&!db.attendance.some(r=>r.date===d&&r.in&&r.out));if(!miss.length){alert('مفيش أيام فاضية في المدة.');return}
-if(!confirm(`هيتم تسجيل ${miss.length} يوم بالدوام الكامل (${db.settings.start} – ${db.settings.end}). تقدر تعدل أي يوم بعدها. متابعة؟`))return;
+$('fillMissing').onclick=async()=>{const t=todayISO();const miss=calDays().filter(d=>d<=t&&!isFriday(d)&&!db.attendance.some(r=>r.date===d&&r.in&&r.out));if(!miss.length){alert('مفيش أيام فاضية في المدة.');return}
+if(!(await askConfirm(`هيتم تسجيل ${miss.length} يوم بالدوام الكامل (${db.settings.start} – ${db.settings.end}). تقدر تعدل أي يوم بعدها. متابعة؟`)))return;
 miss.forEach(d=>{let r=db.attendance.find(x=>x.date===d);if(!r){r={date:d,in:null,out:null,employeeId:'EMP-1',recordType:'automatic',approvalStatus:'approved',wageSnapshot:Number(db.settings.wage),createdAt:new Date().toISOString()};db.attendance.push(r)}r.in=db.settings.start;r.out=db.settings.end;r.recordType='manual';r.manual=true;r.modifiedAt=new Date().toISOString();r.wageSnapshot=r.wageSnapshot||Number(db.settings.wage)});save()};
 function renderDays(){const body=$('dayRows');body.innerHTML='';const days=calDays(),t=todayISO();let counted=0,missing=0;
 days.forEach(d=>{const r=db.attendance.find(x=>x.date===d),full=!!(r&&r.in&&r.out);
@@ -254,7 +261,7 @@ const l2=document.createElement('div');l2.className='muted';{const c=full?calcDa
 info.append(l1,l2);
 const acts=document.createElement('div');acts.className='actions';acts.style.margin='0';
 const ed=document.createElement('button');ed.className='secondary';ed.textContent=r?'تعديل':'تسجيل';ed.style.padding='9px 14px';ed.onclick=()=>openDay(d);acts.appendChild(ed);
-if(r){const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.style.padding='9px 14px';del.onclick=()=>{if(confirm('حذف تسجيل يوم '+d+'؟')){db.attendance=db.attendance.filter(x=>x.date!==d);db.auditLog.push({id:crypto.randomUUID(),employeeId:r.employeeId||'EMP-1',date:d,action:'attendance-delete',timestamp:new Date().toISOString()});save()}};acts.appendChild(del)}
+if(r){const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.style.padding='9px 14px';del.onclick=async()=>{if(await askConfirm('حذف تسجيل يوم '+d+'؟')){db.attendance=db.attendance.filter(x=>x.date!==d);db.auditLog.push({id:crypto.randomUUID(),employeeId:r.employeeId||'EMP-1',date:d,action:'attendance-delete',timestamp:new Date().toISOString()});save()}};acts.appendChild(del)}
 row.append(info,acts);body.appendChild(row)});
 const sum=$('daySummary');sum.innerHTML='';[['أيام محسوبة',counted,'success'],['أيام غير مسجلة',missing,'dangerText'],['إجمالي أيام المدة',days.length,'']].forEach(([l,v,c])=>{const p=document.createElement('span');p.className='pill';p.textContent=`${l}: ${v}`;sum.appendChild(p)});
 if(!days.length){body.innerHTML='<div class="empty">حدد بداية ونهاية المدة.</div>'}}
@@ -282,7 +289,7 @@ const reminders=[{key:'in',at:parseTime(s.start)-5,on:s.remindIn,title:'تذكي
 reminders.forEach(x=>{const k=date+'-'+x.key;if(x.on&&mins===x.at&&!sent[k]){sent[k]=true;notify(x.title,x.body)}})}
 $('backup').onclick=()=>download('RenderShift-backup.json',new Blob([JSON.stringify({format:'rendershift-backup',version:1,exportedAt:new Date().toISOString(),data:db},null,2)],{type:'application/json'}));
 $('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const raw=JSON.parse(await f.text());const d=raw.format==='rendershift-backup'?raw.data:raw;if(!d.settings||!Array.isArray(d.attendance)||!Array.isArray(d.employees||[])||!Array.isArray(d.shifts))throw 0;db={...structuredClone(defaultData),...d,settings:{...defaultData.settings,...d.settings},auditLog:Array.isArray(d.auditLog)?d.auditLog:[],wageHistory:Array.isArray(d.wageHistory)?d.wageHistory:[]};save();fillSettings();alert('تمت استعادة النسخة الاحتياطية.')}catch{alert('ملف النسخة الاحتياطية غير صالح أو غير متوافق.')}};
-$('clearData').onclick=()=>{if(confirm('هل أنت متأكد من مسح جميع سجلات التطبيق؟ لا يمكن التراجع.')){db=structuredClone(defaultData);save();fillSettings()}};
+$('clearData').onclick=async()=>{if(await askConfirm('هل أنت متأكد من مسح جميع سجلات التطبيق؟ لا يمكن التراجع.')){db=structuredClone(defaultData);save();fillSettings()}};
 let editingEmployeeId=null;
 function resetEmployeeForm(){editingEmployeeId=null;$('employeeName').value='';$('employeeCode').value='';$('employeeJob').value='';$('employeeDepartment').value='';$('employeeWage').value=db.settings.wage;$('employeeStart').value=todayISO()}
 $('resetEmployee').onclick=resetEmployeeForm;
