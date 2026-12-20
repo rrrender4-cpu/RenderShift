@@ -169,7 +169,7 @@ header{padding-bottom:50px}
 <label for="dailyWage">أجر اليوم (جنيه) — اكتبه يدوي</label><input type="number" id="dailyWage" min="0" step="0.01" value="330" lang="en" inputmode="decimal"><div class="muted" style="margin-top:6px">الأجر الجديد بيسري على الأيام الجديدة. الأيام المسجلة بتحتفظ بأجرها، وتقدر تغيّر أجر أي يوم من «تعديل» في الحضور والانصراف.</div>
 <div class="row"><div><label>بداية الدوام</label><input type="time" id="workStart" lang="en" value="08:00"></div><div><label>نهاية الدوام</label><input type="time" id="workEnd" lang="en" value="17:00"></div></div>
 <div class="muted" style="margin-top:12px">ساعة الراحة لا تُخصم ولا تُحسب إضافي: بتتطرح من وقت التأخير والانصراف المبكر.</div>
-<div class="row"><div><label>بداية الراحة الثابتة</label><input type="time" id="breakStart" lang="en" value="13:00"></div><div><label>نهاية الراحة</label><input type="time" id="breakEnd" lang="en" value="14:00"></div></div>
+<div class="row"><div><label>بداية الراحة الثابتة</label><input type="time" id="breakStart" lang="en" value="12:00"></div><div><label>نهاية الراحة</label><input type="time" id="breakEnd" lang="en" value="13:00"></div></div>
 <h2 style="margin-top:20px">التذكيرات</h2>
 <div class="switchline"><div><b>تذكير الحضور</b><div class="muted">قبل الدوام بـ5 دقائق</div></div><input type="checkbox" id="remindIn" checked></div>
 <div class="switchline"><div><b>تذكير السهرة</b><div class="muted">قبل الانصراف بنصف ساعة</div></div><input type="checkbox" id="remindNight" checked></div>
@@ -188,7 +188,7 @@ header{padding-bottom:50px}
 <div class="actions"><button id="cloudUpload" class="secondary" disabled>رفع بيانات الجهاز</button><button id="cloudDownload" class="secondary" disabled>تنزيل البيانات</button></div>
 </div>
 </section>
-<footer>RenderShift v0.6.2 · البيانات محلية، والمزامنة السحابية اختيارية</footer>
+<footer>RenderShift v0.6.3 · البيانات محلية، والمزامنة السحابية اختيارية</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -199,9 +199,9 @@ const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.get
 const parseTime=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
 const fmt=n=>Number(n||0).toLocaleString('en-US-u-nu-latn',{minimumFractionDigits:2,maximumFractionDigits:2});
 const minutesBetween=(a,b)=>{let x=parseTime(a),y=parseTime(b);if(y<x)y+=1440;return y-x};
-const defaultData={settings:{wage:330,start:'08:00',end:'17:00',breakStart:'13:00',breakEnd:'14:00',remindIn:true,remindNight:true,remindOut:true,manualApproval:false},employees:[{id:'EMP-1',code:'EMP-1',name:'الموظف الرئيسي',job:'موظف',department:'عام',wage:330,startDate:'',active:true}],attendance:[],shifts:[],wageHistory:[],auditLog:[],bonuses:[],deductions:[],cal:null};
+const defaultData={settings:{wage:330,start:'08:00',end:'17:00',breakStart:'12:00',breakEnd:'13:00',remindIn:true,remindNight:true,remindOut:true,manualApproval:false},employees:[{id:'EMP-1',code:'EMP-1',name:'الموظف الرئيسي',job:'موظف',department:'عام',wage:330,startDate:'',active:true}],attendance:[],shifts:[],wageHistory:[],auditLog:[],bonuses:[],deductions:[],cal:null};
 let db=load();
-function normalizeData(saved){if(!saved||typeof saved!=='object'||Array.isArray(saved))throw new Error('بيانات التطبيق غير صالحة.');const merged={...structuredClone(defaultData),...saved,settings:{...defaultData.settings,...(saved.settings||{})}};merged.employees=Array.isArray(saved.employees)?saved.employees:structuredClone(defaultData.employees);merged.attendance=Array.isArray(saved.attendance)?saved.attendance:[];merged.shifts=Array.isArray(saved.shifts)?saved.shifts:[];merged.wageHistory=Array.isArray(saved.wageHistory)?saved.wageHistory:[];merged.auditLog=Array.isArray(saved.auditLog)?saved.auditLog:[];merged.bonuses=Array.isArray(saved.bonuses)?saved.bonuses:[];merged.deductions=Array.isArray(saved.deductions)?saved.deductions:[];return merged}
+function normalizeData(saved){if(!saved||typeof saved!=='object'||Array.isArray(saved))throw new Error('بيانات التطبيق غير صالحة.');const merged={...structuredClone(defaultData),...saved,settings:{...defaultData.settings,...(saved.settings||{})}};if(merged.settings.breakStart==='13:00'&&merged.settings.breakEnd==='14:00'){merged.settings.breakStart='12:00';merged.settings.breakEnd='13:00'}merged.employees=Array.isArray(saved.employees)?saved.employees:structuredClone(defaultData.employees);merged.attendance=Array.isArray(saved.attendance)?saved.attendance:[];merged.shifts=Array.isArray(saved.shifts)?saved.shifts:[];merged.wageHistory=Array.isArray(saved.wageHistory)?saved.wageHistory:[];merged.auditLog=Array.isArray(saved.auditLog)?saved.auditLog:[];merged.bonuses=Array.isArray(saved.bonuses)?saved.bonuses:[];merged.deductions=Array.isArray(saved.deductions)?saved.deductions:[];return merged}
 function load(){try{return normalizeData(JSON.parse(localStorage.getItem('rendershift_v020')||'{}'))}catch{return structuredClone(defaultData)}}
 function save(){localStorage.setItem('rendershift_v020',JSON.stringify(db));render()}
 const CLOUD_CONFIG_KEY='rendershift_supabase_config';
