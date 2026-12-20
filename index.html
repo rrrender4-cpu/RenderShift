@@ -168,6 +168,7 @@ header{padding-bottom:50px}
 <div class="card"><h2>إعدادات الأجر والدوام</h2>
 <label for="dailyWage">أجر اليوم (جنيه) — اكتبه يدوي</label><input type="number" id="dailyWage" min="0" step="0.01" value="330" lang="en" inputmode="decimal"><div class="muted" style="margin-top:6px">الأجر الجديد بيسري على الأيام الجديدة. الأيام المسجلة بتحتفظ بأجرها، وتقدر تغيّر أجر أي يوم من «تعديل» في الحضور والانصراف.</div>
 <div class="row"><div><label>بداية الدوام</label><input type="time" id="workStart" lang="en" value="08:00"></div><div><label>نهاية الدوام</label><input type="time" id="workEnd" lang="en" value="17:00"></div></div>
+<div class="muted" style="margin-top:12px">ساعة الراحة لا تُخصم ولا تُحسب إضافي: بتتطرح من وقت التأخير والانصراف المبكر.</div>
 <div class="row"><div><label>بداية الراحة الثابتة</label><input type="time" id="breakStart" lang="en" value="13:00"></div><div><label>نهاية الراحة</label><input type="time" id="breakEnd" lang="en" value="14:00"></div></div>
 <h2 style="margin-top:20px">التذكيرات</h2>
 <div class="switchline"><div><b>تذكير الحضور</b><div class="muted">قبل الدوام بـ5 دقائق</div></div><input type="checkbox" id="remindIn" checked></div>
@@ -187,7 +188,7 @@ header{padding-bottom:50px}
 <div class="actions"><button id="cloudUpload" class="secondary" disabled>رفع بيانات الجهاز</button><button id="cloudDownload" class="secondary" disabled>تنزيل البيانات</button></div>
 </div>
 </section>
-<footer>RenderShift v0.6.1 · البيانات محلية، والمزامنة السحابية اختيارية</footer>
+<footer>RenderShift v0.6.2 · البيانات محلية، والمزامنة السحابية اختيارية</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -235,9 +236,14 @@ const start=parseTime(s.start),end=parseTime(s.end);
 const actualIn=parseTime(r.in);
 let actualOut=parseTime(r.out);
 if(actualOut<actualIn)actualOut+=1440;
-const late=Math.max(0,actualIn-start);
+// ساعة الراحة: لا تدخل في الخصم ولا في الإضافي. نحسب فقط دقائق العمل الرسمية، بعد طرح الراحة.
+const bs0=parseTime(s.breakStart),be0=parseTime(s.breakEnd);
+const bs=Math.max(bs0,start),be=Math.min(be0,end),hasBreak=Number.isFinite(bs)&&Number.isFinite(be)&&be>bs;
+const overlap=(a1,a2,b1,b2)=>Math.max(0,Math.min(a2,b2)-Math.max(a1,b1));
+const workMin=(a,b)=>b<=a?0:overlap(a,b,start,end)-(hasBreak?overlap(a,b,bs,be):0);
+const late=workMin(start,actualIn);
 const earlyOvertime=Math.max(0,start-actualIn);
-const earlyDeparture=Math.max(0,end-Math.min(actualOut,end));
+const earlyDeparture=workMin(Math.min(actualOut,end),end);
 const eveningOvertime=Math.max(0,actualOut-end);
 const base=wage;
 const deduction=(late+earlyDeparture)*rate;
