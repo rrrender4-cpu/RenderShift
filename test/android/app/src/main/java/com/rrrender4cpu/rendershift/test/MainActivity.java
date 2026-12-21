@@ -24,6 +24,8 @@ import android.widget.Toast;
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 import org.json.JSONException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
@@ -38,7 +40,6 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        DailySyncScheduler.ensureScheduled(this);
         NotificationHelper.createChannel(this);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
@@ -119,21 +120,41 @@ public final class MainActivity extends Activity {
         activateButton.setTextSize(16);
         activateButton.setBackgroundColor(0xFF2563EB);
         activateButton.setOnClickListener(view -> {
-            try {
-                if (ActivationStore.validateAndActivate(this, passwordField.getText().toString())) {
-                    showApp();
-                } else {
-                    passwordField.setText("");
-                    passwordField.requestFocus();
-                    Toast.makeText(this,
-                            "كلمة التفعيل غير صحيحة.",
-                            Toast.LENGTH_SHORT).show();
-                }
-            } catch (GeneralSecurityException | IOException | JSONException error) {
-                Toast.makeText(this,
-                        "تعذر التحقق من التفعيل. راجع الاتصال بالإنترنت.",
-                        Toast.LENGTH_LONG).show();
+            String enteredPassword = passwordField.getText().toString();
+            if (enteredPassword.trim().isEmpty()) {
+                passwordField.setError("أدخل كلمة التفعيل");
+                return;
             }
+            activateButton.setEnabled(false);
+            ExecutorService executor = Executors.newSingleThreadExecutor();
+            executor.execute(() -> {
+                boolean activated = false;
+                Exception failure = null;
+                try {
+                    activated = ActivationStore.validateAndActivate(this, enteredPassword);
+                } catch (GeneralSecurityException | IOException | JSONException error) {
+                    failure = error;
+                }
+                final boolean activationSucceeded = activated;
+                final Exception activationFailure = failure;
+                runOnUiThread(() -> {
+                    activateButton.setEnabled(true);
+                    executor.shutdown();
+                    if (activationSucceeded) {
+                        showApp();
+                    } else if (activationFailure == null) {
+                        passwordField.setText("");
+                        passwordField.requestFocus();
+                        Toast.makeText(this,
+                                "كلمة التفعيل غير صحيحة أو منتهية أو مستخدمة من قبل.",
+                                Toast.LENGTH_LONG).show();
+                    } else {
+                        Toast.makeText(this,
+                                "تعذر التحقق من التفعيل. راجع الاتصال بالإنترنت.",
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
+            });
         });
 
         layout.addView(title);
@@ -166,7 +187,7 @@ public final class MainActivity extends Activity {
     }
 
     private void showApp() {
-
+        DailySyncScheduler.ensureScheduled(this);
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
