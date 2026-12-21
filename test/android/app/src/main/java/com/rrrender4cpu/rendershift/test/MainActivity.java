@@ -12,7 +12,6 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.content.Intent;
 import android.graphics.Typeface;
-import android.net.Uri;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
