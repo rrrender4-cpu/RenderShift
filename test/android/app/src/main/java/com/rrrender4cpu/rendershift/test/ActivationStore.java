@@ -82,8 +82,8 @@ public final class ActivationStore {
             connection.setReadTimeout(READ_TIMEOUT_MS);
             connection.setDoOutput(true);
             connection.setRequestProperty("apikey", BuildConfig.SUPABASE_PUBLISHABLE_KEY);
-            connection.setRequestProperty("Authorization",
-                    "Bearer " + BuildConfig.SUPABASE_PUBLISHABLE_KEY);
+            // The sb_publishable key is an API key, not a user JWT.
+            // Keep it in apikey; do not send it as Authorization: Bearer.
             connection.setRequestProperty("Content-Type", "application/json");
             connection.setRequestProperty("Accept", "application/json");
             connection.setRequestProperty("Content-Profile", BuildConfig.SUPABASE_SCHEMA);
