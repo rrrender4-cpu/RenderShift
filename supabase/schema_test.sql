@@ -1,17 +1,56 @@
--- Secure, one-time RenderShift device activation (test environment).
--- Exposes only RPC functions through the rendershift_test Data API schema.
-
+-- RenderShift test schema: preserve attendance sync and add secure one-time activation.
 create schema if not exists rendershift_test;
 
--- Retire the previous insecure public activation endpoint.
-do $
+-- Preserve the existing test cloud data table if it still lives in public.
+do $$
+begin
+  if to_regclass('public.rendershift_cloud_data_test') is not null
+     and to_regclass('rendershift_test.rendershift_cloud_data_test') is null then
+    alter table public.rendershift_cloud_data_test set schema rendershift_test;
+  end if;
+end
+$$;
+
+create table if not exists rendershift_test.rendershift_cloud_data_test (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  payload jsonb not null check (jsonb_typeof(payload) = 'object'),
+  updated_at timestamptz not null default now()
+);
+
+alter table rendershift_test.rendershift_cloud_data_test enable row level security;
+
+revoke all on schema rendershift_test from public, anon;
+grant usage on schema rendershift_test to anon, authenticated;
+
+revoke all on rendershift_test.rendershift_cloud_data_test from public, anon;
+grant select, insert, update, delete on rendershift_test.rendershift_cloud_data_test to authenticated;
+
+drop policy if exists "Users can access their own RenderShift test data"
+  on rendershift_test.rendershift_cloud_data_test;
+
+create policy "Users can access their own RenderShift test data"
+  on rendershift_test.rendershift_cloud_data_test
+  for all
+  to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+-- Keep the legacy table for schema compatibility, but close its old insecure client access.
+create table if not exists rendershift_test.rendershift_device_activation_test (
+  device_id text primary key,
+  activation_password text not null,
+  activated_at timestamptz,
+  updated_at timestamptz not null default now()
+);
+alter table rendershift_test.rendershift_device_activation_test enable row level security;
+do $$
 begin
   if to_regclass('rendershift_test.rendershift_device_activation_test') is not null then
     execute 'drop policy if exists "RenderShift test activation records" on rendershift_test.rendershift_device_activation_test';
     execute 'revoke all on table rendershift_test.rendershift_device_activation_test from public, anon, authenticated';
   end if;
 end
-$;
+$$;
 
 -- Only hashes are stored. Plain-text activation codes are shown once in the owner UI.
 create table if not exists rendershift_test.rendershift_device_activations (
@@ -42,7 +81,6 @@ alter table rendershift_test.rendershift_activation_owners enable row level secu
 revoke all on table rendershift_test.rendershift_activation_owners
   from public, anon, authenticated;
 
--- A new code replaces any pending code for the same device.
 -- Only allow-listed, signed-in owners can issue a code.
 create or replace function rendershift_test.issue_render_shift_activation(
   p_device_id text,
@@ -59,8 +97,7 @@ declare
   v_expiry timestamptz;
 begin
   if auth.uid() is null or not exists (
-    select 1
-    from rendershift_test.rendershift_activation_owners o
+    select 1 from rendershift_test.rendershift_activation_owners o
     where o.user_id = auth.uid()
   ) then
     raise exception 'Owner access required' using errcode = '42501';
@@ -70,11 +107,9 @@ begin
      or char_length(v_device_id) > 160 then
     raise exception 'Invalid device ID' using errcode = '22023';
   end if;
-
   if p_password_hash is null or p_password_hash !~ '^[0-9a-f]{64}$' then
     raise exception 'Invalid password hash' using errcode = '22023';
   end if;
-
   if p_ttl_minutes is null or p_ttl_minutes < 5 or p_ttl_minutes > 1440 then
     raise exception 'Code lifetime must be between 5 and 1440 minutes'
       using errcode = '22023';
@@ -101,7 +136,7 @@ begin
 end;
 $$;
 
--- Atomic one-time redemption. The code is erased as part of the same update.
+-- Atomic one-time redemption. The code hash is erased in the same update.
 create or replace function rendershift_test.redeem_render_shift_activation(
   p_device_id text,
   p_password_hash text
@@ -135,7 +170,6 @@ begin
 end;
 $$;
 
--- Owner-only device list. No plain-text passwords are returned.
 create or replace function rendershift_test.list_render_shift_devices()
 returns table (
   device_id text,
@@ -151,8 +185,7 @@ set search_path = pg_catalog, rendershift_test
 as $$
 begin
   if auth.uid() is null or not exists (
-    select 1
-    from rendershift_test.rendershift_activation_owners o
+    select 1 from rendershift_test.rendershift_activation_owners o
     where o.user_id = auth.uid()
   ) then
     raise exception 'Owner access required' using errcode = '42501';
@@ -166,7 +199,6 @@ begin
 end;
 $$;
 
--- Owner-only revocation. A revoked device must receive a newly issued code.
 create or replace function rendershift_test.revoke_render_shift_device(
   p_device_id text
 )
@@ -179,8 +211,7 @@ declare
   v_rows integer;
 begin
   if auth.uid() is null or not exists (
-    select 1
-    from rendershift_test.rendershift_activation_owners o
+    select 1 from rendershift_test.rendershift_activation_owners o
     where o.user_id = auth.uid()
   ) then
     raise exception 'Owner access required' using errcode = '42501';
@@ -198,7 +229,6 @@ begin
 end;
 $$;
 
--- PostgreSQL grants EXECUTE to PUBLIC by default; explicitly close that path.
 revoke all on function rendershift_test.issue_render_shift_activation(text, text, integer)
   from public, anon, authenticated;
 revoke all on function rendershift_test.redeem_render_shift_activation(text, text)
