@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#142544">
+<meta name="description" content="لوحة إدارة تفعيل أجهزة RenderShift">
+<title>RenderShift | لوحة المالك</title>
+<link rel="manifest" href="owner-manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#142544;--blue:#2463eb;--bg:#f3f6fb;--ink:#182235;--muted:#68758a;--line:#e6ecf5;--green:#13845b;--red:#c03945;--shadow:0 12px 34px -18px rgba(20,37,68,.3)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Tajawal","Segoe UI",sans-serif;line-height:1.6}
+header{background:linear-gradient(130deg,#142544,#234b83);color:#fff;padding:22px max(18px,calc((100% - 980px)/2));}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:46px;height:46px;border-radius:13px}.brand h1{font-size:21px;margin:0}.brand p{margin:0;color:#cfe0fb;font-size:13px}
+main{max-width:980px;margin:24px auto;padding:0 14px 48px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:14px;box-shadow:var(--shadow)}
+h2{margin:0 0 8px;color:var(--navy);font-size:19px}.muted{color:var(--muted);font-size:13px}
+label{display:block;font-weight:700;color:#45536a;font-size:13px;margin:14px 0 6px}
+input{width:100%;min-height:48px;border:1.5px solid #dce4ef;border-radius:12px;padding:11px 13px;font:inherit;background:#fbfcff;color:var(--ink)}
+input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px #2463eb18}
+input.ltr{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+button{border:0;border-radius:12px;min-height:46px;padding:10px 17px;background:var(--blue);color:white;font:inherit;font-weight:800;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}button.secondary{background:#edf2fa;color:var(--navy)}button.danger{background:#fff0f1;color:var(--red)}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.actions button{flex:1}
+.row{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}
+#dashboard{display:none}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.message{margin-top:12px;font-size:13px;min-height:22px}.message.error{color:var(--red)}.message.ok{color:var(--green)}
+.codebox{display:none;margin-top:16px;border:1px solid #cfe0fb;background:#f5f8ff;border-radius:15px;padding:16px}
+.code{font-size:27px;letter-spacing:4px;direction:ltr;text-align:center;font-weight:800;color:var(--navy);overflow-wrap:anywhere}
+.warning{font-size:12px;color:#725a1d;background:#fff8df;border-radius:10px;padding:10px;margin-top:10px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:650px}
+th,td{text-align:right;padding:11px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#f7f9fd;color:var(--muted)}td.id{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+.status{display:inline-block;border-radius:999px;padding:4px 9px;font-size:12px;font-weight:800;background:#eef2f7;color:#475569}
+.status.active{background:#e6f6ee;color:#087647}.status.pending{background:#eaf1ff;color:#2454b2}.status.expired{background:#fff4df;color:#946200}.status.revoked{background:#fff0f1;color:#b42332}
+.empty{text-align:center;color:var(--muted);padding:24px}
+@media(max-width:620px){header{padding:18px}main{margin:14px auto}.card{padding:16px;border-radius:17px}.row{grid-template-columns:1fr}.topline{align-items:flex-start}.code{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><img src="../icon-192.png" alt=""><div><h1>RenderShift Owner</h1><p>إدارة تراخيص وتفعيل الأجهزة</p></div></div></header>
+<main>
+<section id="login" class="card">
+<h2>تسجيل دخول المالك</h2>
+<div class="muted">سجّل الدخول بحساب المالك المعتمد في Supabase.</div>
+<form id="loginForm">
+<label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required>
+<div class="actions"><button id="loginButton" type="submit">دخول لوحة الإدارة</button></div>
+</form>
+<div id="loginMessage" class="message" aria-live="polite"></div>
+</section>
+
+<section id="dashboard">
+<div class="card">
+<div class="topline"><div><h2>إصدار كلمة تفعيل</h2><div class="muted">كل كلمة مرتبطة بجهاز واحد، صالحة لمدة 24 ساعة، وتُستخدم مرة واحدة.</div></div><button id="logoutButton" class="secondary" type="button">تسجيل الخروج</button></div>
+<label for="deviceId">معرّف الجهاز الوارد من واتساب</label>
+<input class="ltr" id="deviceId" maxlength="160" autocomplete="off" spellcheck="false" placeholder="Android ID">
+<div class="actions"><button id="generateButton" type="button">توليد كلمة مرور وربطها بالجهاز</button><button id="refreshButton" class="secondary" type="button">تحديث الأجهزة</button></div>
+<div id="dashboardMessage" class="message" aria-live="polite"></div>
+<div id="codeBox" class="codebox">
+<div class="muted" style="text-align:center">كلمة التفعيل — تظهر الآن فقط</div>
+<div id="generatedCode" class="code"></div>
+<div id="codeExpiry" class="muted" style="text-align:center"></div>
+<div class="actions"><button id="copyButton" type="button">نسخ كلمة التفعيل</button></div>
+<div class="warning">احتفظ بالكلمة وأرسلها للمستخدم الآن. لا نخزّن الكلمة الأصلية، لذلك لن يمكن عرضها مرة أخرى بعد إغلاق هذه الرسالة.</div>
+</div>
+</div>
+
+<div class="card">
+<div class="topline"><div><h2>الأجهزة المسجلة</h2><div class="muted">حالة التفعيل وآخر تحديث لكل Device ID.</div></div><span id="deviceCount" class="status">0 جهاز</span></div>
+<div class="tablewrap" style="margin-top:14px">
+<table><thead><tr><th>معرف الجهاز</th><th>الحالة</th><th>تاريخ التفعيل</th><th>انتهاء الرمز</th><th>آخر تحديث</th><th>إجراء</th></tr></thead><tbody id="deviceRows"></tbody></table>
+<div id="emptyDevices" class="empty">لا توجد أجهزة مسجلة حتى الآن.</div>
+</div>
+</div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  "use strict";
+  const SUPABASE_URL = "https://ggodqaqjklemjkckvwad.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_iLpVRNPJlckOnj9XlW0pcA_Swhlmblg";
+  const SCHEMA = "rendershift_test";
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    db: { schema: SCHEMA },
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+
+  const $ = (id) => document.getElementById(id);
+  let currentCode = "";
+
+  function setMessage(id, message, kind) {
+    const node = $(id);
+    node.textContent = message || "";
+    node.className = "message" + (kind ? " " + kind : "");
+  }
+
+  function randomCode() {
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const max = Math.floor(256 / alphabet.length) * alphabet.length;
+    let output = "";
+    while (output.length < 14) {
+      const bytes = crypto.getRandomValues(new Uint8Array(24));
+      for (const byte of bytes) {
+        if (byte < max) output += alphabet[byte % alphabet.length];
+        if (output.length === 14) break;
+      }
+    }
+    return output;
+  }
+
+  async function hashCode(value) {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+    return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function showDashboard() {
+    $("login").style.display = "none";
+    $("dashboard").style.display = "block";
+    loadDevices();
+  }
+
+  function showLogin() {
+    $("login").style.display = "block";
+    $("dashboard").style.display = "none";
+    currentCode = "";
+    $("codeBox").style.display = "none";
+  }
+
+  async function loadDevices() {
+    setMessage("dashboardMessage", "جارٍ تحميل الأجهزة...");
+    const { data, error } = await supabase.rpc("list_render_shift_devices");
+    if (error) {
+      setMessage("dashboardMessage", "تعذر تحميل الأجهزة: " + error.message, "error");
+      return;
+    }
+    const rows = Array.isArray(data) ? data : [];
+    $("deviceCount").textContent = rows.length + " جهاز";
+    $("deviceRows").replaceChildren();
+    $("emptyDevices").style.display = rows.length ? "none" : "block";
+
+    for (const item of rows) {
+      const tr = document.createElement("tr");
+      const status = item.revoked_at ? ["ملغي", "revoked"]
+        : item.activated_at ? ["مفعّل", "active"]
+        : item.code_expires_at && new Date(item.code_expires_at).getTime() > Date.now()
+          ? ["بانتظار التفعيل", "pending"]
+          : ["منتهي", "expired"];
+
+      const idCell = document.createElement("td");
+      idCell.className = "id";
+      idCell.textContent = item.device_id || "";
+      tr.appendChild(idCell);
+
+      const statusCell = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = "status " + status[1];
+      badge.textContent = status[0];
+      statusCell.appendChild(badge);
+      tr.appendChild(statusCell);
+
+      for (const value of [item.activated_at, item.code_expires_at, item.updated_at]) {
+        const td = document.createElement("td");
+        td.textContent = value ? new Date(value).toLocaleString("en-GB") : "—";
+        tr.appendChild(td);
+      }
+
+      const actionCell = document.createElement("td");
+      if (!item.revoked_at) {
+        const revoke = document.createElement("button");
+        revoke.type = "button";
+        revoke.className = "danger";
+        revoke.textContent = "إلغاء";
+        revoke.addEventListener("click", () => revokeDevice(item.device_id));
+        actionCell.appendChild(revoke);
+      } else {
+        actionCell.textContent = "—";
+      }
+      tr.appendChild(actionCell);
+      $("deviceRows").appendChild(tr);
+    }
+    setMessage("dashboardMessage", "تم تحديث قائمة الأجهزة.", "ok");
+  }
+
+  async function issueCode() {
+    const deviceId = $("deviceId").value.trim();
+    if (deviceId.length < 8 || deviceId.length > 160) {
+      setMessage("dashboardMessage", "أدخل Device ID صحيحًا (من 8 إلى 160 حرفًا).", "error");
+      $("deviceId").focus();
+      return;
+    }
+
+    $("generateButton").disabled = true;
+    $("codeBox").style.display = "none";
+    setMessage("dashboardMessage", "جارٍ إنشاء كلمة التفعيل...");
+    try {
+      const code = randomCode();
+      const digest = await hashCode(code);
+      const { data, error } = await supabase.rpc("issue_render_shift_activation", {
+        p_device_id: deviceId,
+        p_password_hash: digest,
+        p_ttl_minutes: 1440
+      });
+      if (error) throw error;
+
+      currentCode = code;
+      $("generatedCode").textContent = code;
+      $("codeExpiry").textContent = "صالحة حتى: " + new Date(data.expires_at).toLocaleString("en-GB");
+      $("codeBox").style.display = "block";
+      setMessage("dashboardMessage", "تم إصدار كلمة تفعيل لهذا الجهاز.", "ok");
+      await loadDevices();
+    } catch (error) {
+      currentCode = "";
+      setMessage("dashboardMessage", "فشل إصدار الكلمة: " + (error.message || "خطأ غير معروف"), "error");
+    } finally {
+      $("generateButton").disabled = false;
+    }
+  }
+
+  async function revokeDevice(deviceId) {
+    if (!confirm("إلغاء تفعيل هذا الجهاز؟ لن يقبل التطبيق كلمة التفعيل السابقة.")) return;
+    const { data, error } = await supabase.rpc("revoke_render_shift_device", { p_device_id: deviceId });
+    if (error) {
+      setMessage("dashboardMessage", "تعذر إلغاء الجهاز: " + error.message, "error");
+      return;
+    }
+    setMessage("dashboardMessage", data ? "تم إلغاء الجهاز." : "لم يتم العثور على الجهاز.", data ? "ok" : "error");
+    await loadDevices();
+  }
+
+  $("loginForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    $("loginButton").disabled = true;
+    setMessage("loginMessage", "جارٍ تسجيل الدخول...");
+    const { error } = await supabase.auth.signInWithPassword({
+      email: $("email").value.trim(),
+      password: $("password").value
+    });
+    $("loginButton").disabled = false;
+    if (error) {
+      setMessage("loginMessage", "تعذر تسجيل الدخول. تأكد من الحساب واعتماده كمالك.", "error");
+      return;
+    }
+    showDashboard();
+  });
+
+  $("logoutButton").addEventListener("click", async () => {
+    await supabase.auth.signOut();
+    showLogin();
+  });
+  $("generateButton").addEventListener("click", issueCode);
+  $("refreshButton").addEventListener("click", loadDevices);
+  $("copyButton").addEventListener("click", async () => {
+    if (!currentCode) return;
+    try {
+      await navigator.clipboard.writeText(currentCode);
+      $("copyButton").textContent = "تم النسخ";
+      setTimeout(() => $("copyButton").textContent = "نسخ كلمة التفعيل", 1500);
+    } catch (_) {
+      setMessage("dashboardMessage", "تعذر النسخ التلقائي؛ حدّد الكلمة وانسخها يدويًا.", "error");
+    }
+  });
+
+  (async () => {
+    const { data } = await supabase.auth.getSession();
+    if (data.session) showDashboard();
+  })();
+
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
