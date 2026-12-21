@@ -4,10 +4,14 @@
 create schema if not exists rendershift_test;
 
 -- Retire the previous insecure public activation endpoint.
-drop policy if exists "RenderShift test activation records"
-  on rendershift_test.rendershift_device_activation_test;
-revoke all on table rendershift_test.rendershift_device_activation_test
-  from public, anon, authenticated;
+do $
+begin
+  if to_regclass('rendershift_test.rendershift_device_activation_test') is not null then
+    execute 'drop policy if exists "RenderShift test activation records" on rendershift_test.rendershift_device_activation_test';
+    execute 'revoke all on table rendershift_test.rendershift_device_activation_test from public, anon, authenticated';
+  end if;
+end
+$;
 
 -- Only hashes are stored. Plain-text activation codes are shown once in the owner UI.
 create table if not exists rendershift_test.rendershift_device_activations (
