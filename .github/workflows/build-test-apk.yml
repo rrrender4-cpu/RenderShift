@@ -4,9 +4,13 @@ on:
   push:
     branches:
       - main
+      - chatgpt/secure-owner-activation
     paths:
       - 'test/android/**'
       - 'test/index.html'
+      - 'test/owner.html'
+      - 'test/owner-manifest.webmanifest'
+      - 'test/sw.js'
       - 'supabase/schema_test.sql'
       - '.github/workflows/build-test-apk.yml'
   workflow_dispatch:
